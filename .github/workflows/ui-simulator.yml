@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The firmware's UI simulator as one web page (tools/ui_web), published on the repository's GitHub Pages site.
+# Every commit to main that can change the UI rebuilds it; a manual run (Actions > UI simulator > Run workflow) does
+# the same. The page is only the simulator: no radio, no stock firmware, no AMBE material.
+name: UI simulator
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "integration/current/**"
+      - "tools/build_current.py"
+      - "tools/pack_ui_assets.py"
+      - "tools/ui_web/**"
+      - ".github/workflows/ui-simulator.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/ui_web/**"
+      - "integration/current/sim-live.patch"
+      - ".github/workflows/ui-simulator.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ui-simulator-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential clang lld wasi-libc zlib1g-dev python3
+
+      # The patched firmware tree only: the simulator needs no cross compiler
+      - name: Patch the firmware tree
+        run: python3 tools/build_current.py --tree-only
+
+      - name: Build the native simulator
+        run: make -C build/current/tests/host uiSimAll
+
+      - name: Build the simulator page
+        run: |
+          sh tools/ui_web/build.sh
+          mkdir -p pages
+          cp tools/ui_web/out/index.html pages/index.html
+
+      - name: Keep the page
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
