@@ -1,0 +1,83 @@
+diff --git a/tests/host/Makefile b/tests/host/Makefile
+--- a/tests/host/Makefile
++++ b/tests/host/Makefile
+@@ -924,6 +924,11 @@
+ uiSimDstar: uiSim.c $(UIDEPS) $(CORE)/dstar/dstar_codeplug.c $(CORE)/aprs/aprs_fmt.c $(CJK)
+ 	$(CC) $(UIFLAGS) $(UI_LANG_FLAG) -DCONFIG_P25=1 -DCONFIG_NXDN=1 -DCONFIG_DSTAR=1 -o $@ uiSim.c $(UIAPP) $(CORE)/dstar/dstar_codeplug.c $(CORE)/aprs/aprs_fmt.c $(CJK) -lz -lm
+ 
++# uiSim with every mode's screens, to try the UI by hand: uiSimAll --live (tools/ui_live.py is its window) and the
++# web page's simulator (tools/ui_web)
++uiSimAll: uiSim.c $(UIDEPS) $(CJK) $(CORE)/dstar/dstar_codeplug.c $(CORE)/dstar/dstar_codeplug.h $(CORE)/aprs/aprs_fmt.c
++	$(CC) $(UIFLAGS) -DCONFIG_RSSI_GRAPH=1 -DCONFIG_P25=1 -DCONFIG_P25_TRUNK=1 -DCONFIG_NXDN=1 -DCONFIG_YSF=1 -DCONFIG_YSF_WIRESX=1 -DCONFIG_DSTAR=1 -DCONFIG_M17=1 $(UI_LANG_FLAG) -o $@ uiSim.c $(UIAPP) $(CJK) $(CORE)/dstar/dstar_codeplug.c $(CORE)/aprs/aprs_fmt.c -lz -lm
++
+ uiFlowTestNxdnScrambler: uiFlowTest.c $(UIDEPS)
+ 	$(CC) $(UIFLAGS) -DCONFIG_P25=1 -DCONFIG_P25_TRUNK=1 -DCONFIG_NXDN=1 -DCONFIG_YSF=1 -DCONFIG_NXDN_SCRAMBLER=1 -o $@ uiFlowTest.c $(UIAPP) -lz -lm
+ 
+diff --git a/tests/host/uiSim.c b/tests/host/uiSim.c
+--- a/tests/host/uiSim.c
++++ b/tests/host/uiSim.c
+@@ -659,6 +659,35 @@
+ 	}
+ 	printf("# contact sheets in %s\n", dir);
+ 	return fails != 0;
++}
++
++// --live: a script a line from stdin, the screen saved to --out after each and a line of answer ("ok" or "FAIL" and
++// why). The line "reset" starts over. For a window that shows the picture and sends keys (tools/ui_live.py)
++static int run_live(const sim_geom_t *g, sim_map_t map, const char *out, int scale)
++{
++	char line[1024], err[256], tmp[1024];
++	if (out == NULL) {
++		fprintf(stderr, "--live needs --out\n");
++		return 2;
++	}
++	snprintf(tmp, sizeof tmp, "%s.tmp", out);
++	for (;;) {
++		bool ok = true;
++		if (!sim_save_png(tmp, scale) || rename(tmp, out) != 0) {	// whole or not there, for the reader
++			fprintf(stderr, "can't write %s\n", out);
++			return 2;
++		}
++		printf("ready\n");
++		fflush(stdout);
++		if (fgets(line, sizeof line, stdin) == NULL)
++			return 0;
++		line[strcspn(line, "\r\n")] = '\0';
++		if (strcmp(line, "reset") == 0)
++			sim_reset(g, map);
++		else
++			ok = sim_run(line, err, sizeof err);
++		printf(ok ? "ok\n" : "FAIL %s\n", err);
++	}
+ }
+ 
+ int main(int argc, char **argv)
+@@ -667,6 +696,7 @@
+ 	sim_map_t map = SIM_MAP_K;
+ 	const char *script = "", *out = NULL;
+ 	int scale = 2;
++	bool live = false;
+ 	for (int i = 1; i < argc; i++) {
+ 		const char *a = argv[i];
+ 		const char *v = i + 1 < argc ? argv[i + 1] : NULL;
+@@ -703,8 +733,10 @@
+ 		} else if (strcmp(a, "--scale") == 0 && v != NULL) {
+ 			scale = atoi(v);
+ 			i++;
++		} else if (strcmp(a, "--live") == 0) {
++			live = true;
+ 		} else {
+-			fprintf(stderr, "usage: uiSim [--geom G] [--map K|M|V|F] [--script S] [--out F.png] [--scale N] | "
++			fprintf(stderr, "usage: uiSim [--geom G] [--map K|M|V|F] [--script S] [--out F.png] [--scale N] [--live] | "
+ 				"--gallery DIR | --sheets DIR [GEOM]\n");
+ 			return 2;
+ 		}
+@@ -712,6 +744,8 @@
+ 	char err[256];
+ 	sim_reset(g, map);
+ 	bool ok = sim_run(script, err, sizeof err);
++	if (live)
++		return run_live(g, map, out, scale);
+ 	if (!ok)
+ 		printf("FAIL %s\n", err);
+ 	printf("presses %d\n", sim_presses());
