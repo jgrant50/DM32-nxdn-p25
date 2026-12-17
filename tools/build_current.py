@@ -674,6 +674,8 @@ def main():
 	run('git', 'apply', '--binary', PATCH_DIR / 'squelch-level-one.patch', cwd=tree)
 	# The UI simulator with every mode (uiSimAll) and its live mode, for tools/ui_live.py and tools/ui_web
 	run('git', 'apply', '--binary', PATCH_DIR / 'sim-live.patch', cwd=tree)
+	# Settings > Display > Battery display: the status bar's battery icon, percentage or both
+	run('git', 'apply', '--binary', PATCH_DIR / 'battery-display.patch', cwd=tree)
 	if args.p25_phase2:
 		run('git', 'apply', '--binary', PATCH_DIR / 'data-rx.patch', cwd=tree)
 	run('python3', tree / 'tools/i18n.py', '--sync', cwd=tree)
