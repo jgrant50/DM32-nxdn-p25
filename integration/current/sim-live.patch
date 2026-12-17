@@ -1,14 +1,15 @@
 diff --git a/tests/host/Makefile b/tests/host/Makefile
 --- a/tests/host/Makefile
 +++ b/tests/host/Makefile
-@@ -924,6 +924,11 @@
+@@ -924,6 +924,12 @@
  uiSimDstar: uiSim.c $(UIDEPS) $(CORE)/dstar/dstar_codeplug.c $(CORE)/aprs/aprs_fmt.c $(CJK)
  	$(CC) $(UIFLAGS) $(UI_LANG_FLAG) -DCONFIG_P25=1 -DCONFIG_NXDN=1 -DCONFIG_DSTAR=1 -o $@ uiSim.c $(UIAPP) $(CORE)/dstar/dstar_codeplug.c $(CORE)/aprs/aprs_fmt.c $(CJK) -lz -lm
  
 +# uiSim with every mode's screens, to try the UI by hand: uiSimAll --live (tools/ui_live.py is its window) and the
-+# web page's simulator (tools/ui_web)
-+uiSimAll: uiSim.c $(UIDEPS) $(CJK) $(CORE)/dstar/dstar_codeplug.c $(CORE)/dstar/dstar_codeplug.h $(CORE)/aprs/aprs_fmt.c
-+	$(CC) $(UIFLAGS) -DCONFIG_RSSI_GRAPH=1 -DCONFIG_P25=1 -DCONFIG_P25_TRUNK=1 -DCONFIG_NXDN=1 -DCONFIG_YSF=1 -DCONFIG_YSF_WIRESX=1 -DCONFIG_DSTAR=1 -DCONFIG_M17=1 $(UI_LANG_FLAG) -o $@ uiSim.c $(UIAPP) $(CJK) $(CORE)/dstar/dstar_codeplug.c $(CORE)/aprs/aprs_fmt.c -lz -lm
++# web page's simulator (tools/ui_web). With the Kawaii layer and its Bubble UI (Settings > Display > Visual style)
++uiSimAll: uiSim.c $(UIDEPS) $(CJK) $(CORE)/dstar/dstar_codeplug.c $(CORE)/dstar/dstar_codeplug.h $(CORE)/aprs/aprs_fmt.c \
++		$(CORE)/ui/custom_ui.inc $(CORE)/ui/factory_hub_art.inc
++	$(CC) $(UIFLAGS) -DCONFIG_UI_KAWAII=1 -DCONFIG_UI_BUBBLES=1 -DCONFIG_FONT_AA=1 -DCONFIG_FONT_BIG=1 -DCONFIG_SPLASH_IMAGE=1 -DCONFIG_MDC1200=1 -DCONFIG_RSSI_GRAPH=1 -DCONFIG_P25=1 -DCONFIG_P25_TRUNK=1 -DCONFIG_NXDN=1 -DCONFIG_YSF=1 -DCONFIG_YSF_WIRESX=1 -DCONFIG_DSTAR=1 -DCONFIG_M17=1 $(UI_LANG_FLAG) -o $@ uiSim.c $(UIAPP) $(CJK) $(CORE)/dstar/dstar_codeplug.c $(CORE)/aprs/aprs_fmt.c -lz -lm
 +
  uiFlowTestNxdnScrambler: uiFlowTest.c $(UIDEPS)
  	$(CC) $(UIFLAGS) -DCONFIG_P25=1 -DCONFIG_P25_TRUNK=1 -DCONFIG_NXDN=1 -DCONFIG_YSF=1 -DCONFIG_NXDN_SCRAMBLER=1 -o $@ uiFlowTest.c $(UIAPP) -lz -lm
