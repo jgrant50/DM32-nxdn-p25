@@ -2,8 +2,10 @@
 # Notes for coding agents (this branch)
 
 This repository builds DM-32UV firmware as RadioFoundry at a pinned commit plus a patch series in
-`integration/current/`. The upstream fork (`origin`, donttellmeimcute/DM32-nxdn-p25) adds D-STAR, YSF, M17 and
-more; this branch (`jeffgus` remote) adds a series of its own on top. Read these before working:
+`integration/current/`. This repository is jgrant50/DM32-nxdn-p25 (`origin`), a fork of donttellmeimcute/DM32-nxdn-p25
+(D-STAR, YSF, M17 and more) that carries jeffgus's network-link series (`apply_branch_series` in
+`tools/build_current.py`, merged from jeffgus/DM32-nxdn-p25 `research/network-link`). The docs below were written for
+jeffgus's branch; read "this branch" as that series. Read these before working:
 
 | File | What it holds |
 |---|---|
@@ -19,8 +21,8 @@ below in the brief.
 
 ## Hard rules
 
-1. **Never push to `origin`.** Its push URL is disabled on purpose. Push only to `jeffgus`
-   (jeffgus/DM32-nxdn-p25), branch `research/network-link` (the default branch) and the working branch.
+1. **Push to `origin` (jgrant50/DM32-nxdn-p25) on a working branch.** Ask the owner before pushing to `main`: a push
+   to `main` builds and publishes a firmware release. Never push to donttellmeimcute's or jeffgus's repositories.
 2. **Commit only when the owner asks.** End commit messages with the attribution lines the session gives.
 3. **Clean room.** Never open, read or search GPL or other radio firmware source or dissectors: OP25, DSD/DSD-FME,
    SDRTrunk, MMDVMHost, OpenRTX, CHIRP, Wireshark. RadioFoundry's own MIT code is allowed.
