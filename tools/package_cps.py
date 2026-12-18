@@ -27,6 +27,35 @@ Open in Chrome or Edge. Use the programming cable with the radio booted normally
 """
 
 
+def package_reflectors(src, dest):
+    """Copy the reflector lists the editor offers (docs/data/reflectors) and write their index.json: the day they were
+    gathered, the DVRef credit line, each mode's list and every XLX reflector's (number, file, modules, first names)"""
+    def data_lines(text):
+        return [l for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")]
+
+    def header(text):
+        return [l.lstrip("# ").strip() for l in text.splitlines() if l.startswith("#")]
+    dest.mkdir(parents=True, exist_ok=True)
+    index = {"gathered": "", "attribution": "", "lists": [], "xlx": []}
+    for kind in ("dstar", "p25", "nxdn"):
+        text = (src / f"{kind}.txt").read_text(encoding="utf-8")
+        shutil.copyfile(src / f"{kind}.txt", dest / f"{kind}.txt")
+        index["lists"].append({"type": kind, "file": f"{kind}.txt", "entries": len(data_lines(text))})
+        for line in header(text):
+            day = re.search(r"gathered (\d{4}-\d{2}-\d{2})", line)
+            index["gathered"] = max(index["gathered"], day[1]) if day else index["gathered"]
+            if "DVRef" in line and not index["attribution"]:
+                index["attribution"] = line
+    (dest / "dmr-xlx").mkdir(exist_ok=True)
+    for path in sorted((src / "dmr-xlx").glob("xlx*.txt")):
+        rows = data_lines(path.read_text(encoding="utf-8"))
+        names = [r.split(";")[1].strip()[2:].strip() for r in rows if r.count(";") >= 1]
+        shutil.copyfile(path, dest / "dmr-xlx" / path.name)
+        index["xlx"].append({"xlx": path.stem[3:].upper(), "file": f"dmr-xlx/{path.name}", "entries": len(rows),
+                             "names": ", ".join(n for n in names if n)[:60]})
+    (dest / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 def package(out, source=URL, firmware_dir=ROOT / "dist"):
     strings = json.loads((ASSETS / "strings.json").read_text())
     # Each editor feature's strings (strings-<feature>.json) are read after strings.json and may override its texts
@@ -72,11 +101,51 @@ def package(out, source=URL, firmware_dir=ROOT / "dist"):
         shutil.copyfile(ASSETS / "p25-adp.test.mjs", tree / "tests/p25-adp.test.mjs")
         subprocess.run(["node", "--test", str(tree / "tests/p25-adp.test.mjs")], check=True)
         # Channel networks: the Networks tab, a channel's network and hotspot prefix, the networks file and DMRGateway
-        # imports (records the firmware built with --extension networks reads)
+        # imports (the fork's, merged from this branch's PR #450)
         git("apply", str(ASSETS / "networks.patch"))
-        # The Channels tab's mode tabs: All, and a tab per mode with its own fields
+        # The Channels tab's mode tabs: All, and a tab per mode with its own fields (the fork's, merged from PR #453)
         git("apply", str(ASSETS / "channel-tabs.patch"))
-        subprocess.run(["node", "--test", str(tree / "tests/channel-tabs.test.mjs")], check=True)
+        # Network directories and the NXDN ID list: the Networks tab's lists, the ID databases tab, read and write
+        git("apply", str(ASSETS / "directories.patch"))
+        # Every radio-wide setting as a codeplug key, in a Settings area with sub-tabs; the side keys; the D-STAR message
+        git("apply", str(ASSETS / "settings-editor.patch"))
+        # One-click talkgroup lists (BrandMeister, TGIF, packaged below) and RadioID's NXDN list downloaded
+        git("apply", str(ASSETS / "lists.patch"))
+        # The D-STAR call list (call routing): the "calls" kind, its reader and QuadNet's Smart Groups as a starter list
+        git("apply", str(ASSETS / "dstar-calls.patch"))
+        # APRS symbols by name in Settings > APRS details: an emoji where Unicode has a clear match, else an icon of our
+        # own (tools/aprs_symbols.py writes the module and integration/cps/strings-aprs.json)
+        git("apply", str(ASSETS / "aprs-symbols.patch"))
+        # SmartBeaconing's seven settings (record 0xD970, Kenwood's units), in the APRS sub-tab
+        git("apply", str(ASSETS / "aprs-smart.patch"))
+        # The repeater list: made from Icom's list or common CSV files, filtered, and read and written in its own area
+        git("apply", str(ASSETS / "repeater-list.patch"))
+        # Reflector lists: a mode's list loaded as a named network with its directory (D-STAR, DMR XLX, P25, NXDN), the
+        # generated lists packaged below for one click; M17 and YSF lists read and shown only (no directory on the radio yet)
+        git("apply", str(ASSETS / "reflector-lists.patch"))
+        # The status bar's battery as an icon, a percentage or both (key 0xD921, Settings > Display)
+        git("apply", str(ASSETS / "battery-style.patch"))
+        # A channel's link target (Link to): what holding 9 on the radio's Home links, in its binding (key 0xD400+),
+        # a Fusion, M17 or D-STAR channel's with no network
+        git("apply", str(ASSETS / "link-target.patch"))
+        # No donation links or outside counters in this branch's editor (the jeffgus site's choice; see its
+        # tools/debrand.py): support.js becomes inert, the supporter list and visit counter go
+        (tree / "static/js/support.js").write_text("// SPDX-License-Identifier: MIT\n// No donation link after a write.\n"
+                                                   "export function supportAfterSuccess() {}\n")
+        for gone in ("static/js/kofi-supporters.js", "static/js/visit-counter.js"):
+            (tree / gone).unlink(missing_ok=True)
+        # Tux in place of the original author's avatar (Larry Ewing's Linux penguin with The GIMP; Inkscape's sample
+        # drawing, GPL-2.0-or-later; credited in integration/cps/README-images.txt)
+        shutil.copyfile(ASSETS / "tux.png", tree / "static/img/lyra.png")
+        shutil.copyfile(ASSETS / "favicon-tux.png", tree / "static/img/favicon-lyra.png")
+        # The talkgroup lists the editor's Networks tab loads with one click (codeplug/bundled.js), with their index
+        lists = tree / "static/js/codeplug/lists"
+        lists.mkdir(parents=True, exist_ok=True)
+        for name in ("brandmeister-talkgroups.txt", "TGList_TGIF.txt", "lists.json"):
+            shutil.copyfile(ROOT / "docs/data/dmr" / name, lists / name)
+        shutil.copyfile(ROOT / "docs/data/dstar/dstar-calls-quadnet.txt", lists / "dstar-calls-quadnet.txt")
+        # and the reflector lists (codeplug/reflists.js), with their index.json, in their own folder
+        package_reflectors(ROOT / "docs/data/reflectors", lists / "reflectors")
         # The matching package uses the same default signal tools as this firmware.
         shutil.copyfile(ASSETS / "signal-tools-custommodes.js", tree / "static/js/flasher/custommodes.js")
         # The pinned editor predates the DM-36. Its offline catalog drives serial identification.
@@ -103,6 +172,10 @@ def package(out, source=URL, firmware_dir=ROOT / "dist"):
                                               "editor.csv.err.privacy_")) or key == "editor.csv.save_privacy"})
             html = html[:mark.start(2)] + json.dumps(labels, ensure_ascii=False) + html[mark.end(2):]
             html = re.sub(r'<script[^>]*src="[^"]*/(?:pwa|kofi-supporters|visit-counter)\.js[^"]*"[^>]*></script>', "", html)
+            html = re.sub(r'\n?<section class="wrap creator-wrap".*?</div>\s*</div>\s*</section>\s*?\n', "\n", html, flags=re.S)
+            html = re.sub(r'[ \t]*<a [^>]*href="https://(?:ko-fi\.com|boosty\.to|throne\.com|youtube\.com/@)[^"]*"[^>]*>.*?</a>[ \t]*\n?', "", html, flags=re.S)
+            html = re.sub(r'[ \t]*<a class="support-nav"[^>]*>.*?</a>[ \t]*\n?', "", html, flags=re.S)
+            html = re.sub(r'[ \t]*<div class="footer-support">\s*</div>[ \t]*\n?', "", html)
             p.write_text(html)
         # Test the actual modules shipped to users as well as their firmware-source equivalents.
         suite = (editor_source / "tests/p25-lists.test.mjs").read_text()
@@ -116,10 +189,16 @@ def package(out, source=URL, firmware_dir=ROOT / "dist"):
         transfer_test.write_bytes((ASSETS / transfer_test.name).read_bytes())
         tools_test = tree / "tests/signal-tools.test.mjs"
         tools_test.write_bytes((ASSETS / tools_test.name).read_bytes())
+        aprs_test = tree / "tests/aprs-symbols.test.mjs"
+        aprs_test.write_bytes((ASSETS / aprs_test.name).read_bytes())
         ysf_test = tree / "tests/ysf-deviation.test.mjs"
         ysf_test.write_bytes((editor_source / "tests" / ysf_test.name).read_bytes())
         subprocess.run(["node", "--test", str(test_path), str(write_test), str(auto_test), str(transfer_test), str(ysf_test), str(tools_test),
-                        str(tree / "generator/optional-read-pin.test.mjs"), str(tree / "tests/networks.test.mjs")], check=True)
+                        str(tree / "generator/optional-read-pin.test.mjs"), str(tree / "tests/networks.test.mjs"),
+                        str(tree / "tests/netdir.test.mjs"), str(tree / "tests/settings-keys.test.mjs"),
+                        str(tree / "tests/channel-tabs.test.mjs"), str(tree / "tests/bundled-lists.test.mjs"),
+                        str(tree / "tests/dstar-calls.test.mjs"), str(aprs_test), str(tree / "tests/rptlist.test.mjs"),
+                        str(tree / "tests/reflists.test.mjs"), str(tree / "tests/link-target.test.mjs")], check=True)
         privacy_tests = []
         for name in ("editor", "csv", "protected-backup"):
             test_path = tree / "tests" / f"privacy-{name}.test.mjs"

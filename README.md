@@ -1,5 +1,358 @@
 # DM32-nxdn-p25 — NXDN-P25-DM32 multimodo para el Baofeng DM-32UV
 
+## This branch: usability first
+
+This branch (`research/network-link`) is a fork of
+[donttellmeimcute/DM32-nxdn-p25](https://github.com/donttellmeimcute/DM32-nxdn-p25), whose README follows below
+unchanged. The modes are that project's work. This branch does not add modes. It exists to make the radio simpler
+to use on the networks amateurs actually use:
+
+- **One way to work a reflector or room, whatever the mode.** Connecting, disconnecting and checking a node are
+  the same screen (Link, Quick tile 9) and the same keys on DMR, Fusion (Wires-X), M17 and D-STAR. The radio sends
+  the command itself; PTT only ever talks.
+- **A repeater is added once.** A repeater or hotspot is stored with its radio settings and the network it is on.
+  Talkgroups and reflectors come from that network's list, by name, instead of one codeplug channel for every
+  pair of repeater and talkgroup.
+- **Names, not numbers.** "3100 USA Bridge" and "Los Angeles ARC", from lists loaded into the radio the way the
+  RadioID database is.
+- **Networks are data.** BrandMeister, TGIF, SystemX, FreeDMR or one that appears next year is a short definition
+  and a list. None is built into the firmware.
+- **The same tools in every mode.** **Parrot (echo test)** on the Link screen of every mode, and **Recent** (last
+  heard) that works the same on DMR, P25, NXDN, Fusion, D-STAR and M17, your own transmissions included.
+- **Balanced APRS tones.** The DM-32UV sent APRS's 2200 Hz tone 3.5 dB louder than its 1200 Hz tone (measured off
+  air). The radio now evens them out, which helps weak-signal digipeaters and iGates decode it. The APRS level sets
+  the deviation of both tones (42 gives about 2.7 kHz, the default 50 about 3.2 kHz): the codeplug editor's
+  **Settings → Location & APRS → APRS details → AFSK level**, or `tools/rfoundry_debug.py aprs set level N` over the
+  programming cable.
+- **APRS symbols by name.** The codeplug editor's APRS details row picks the symbol from a searchable list of all 146
+  APRS symbols, grouped (vehicles, places, weather, radio). Each shows an emoji where Unicode has a clear match, or an
+  icon drawn for this editor (MIT) where it doesn't. The table and code boxes stay for an overlay character.
+- **SmartBeaconing with Kenwood's settings.** Tools → APRS → SmartBeaconing (and the codeplug editor's Location &
+  APRS tab) sets the seven standard SmartBeaconing values: low and high speed, slow and fast rate, turn angle, turn
+  slope and turn time, with Kenwood's defaults and units (5 mph, 70 mph, 30 min, 120 s, 28°, 26, 30 s). A turn after
+  a stop now counts at once instead of waiting for the next timed beacon.
+- **The upstream fork's D-STAR transmit update (11 December 2026).** D-STAR now transmits a Gaussian-filtered GMSK
+  signal through the modem's sample memory instead of the old path, with the RF-B waveform and off-air pulse
+  correction tested by 9V1BF against an IC-705, a ±2100 level on RF-A radios, late-entry header recovery, and an
+  optional four-character MYCALL suffix (Settings → My radio → D-STAR suffix). Carried from the fork's commits
+  c03650c to 64f7a23 ahead of the rest of its newer work. Tried on the air with this branch on 11 December 2026:
+  simplex with an Icom radio, and through an MMDVM hotspot (echo, unlink and status) with about 1% bit errors.
+
+**Try it in your browser:** [the radio's screens in the UI simulator](https://jeffgus.github.io/DM32-nxdn-p25/)
+(the firmware's own UI code, built for the web from this branch; a stand-in radio, nothing is transmitted).
+
+**Program the radio in your browser:** [the codeplug editor](https://jeffgus.github.io/dm32-web-cps-flasher/en/codeplug/)
+and [the firmware flasher](https://jeffgus.github.io/dm32-web-cps-flasher/en/flash/) (Chrome or Edge on a computer,
+the programming cable; [site](https://jeffgus.github.io/dm32-web-cps-flasher/), a fork of
+[donttellmeimcute's](https://github.com/donttellmeimcute/dm32-web-cps-flasher)). The editor matches this branch's
+latest release: channels by mode, networks and their talkgroup lists (BrandMeister and TGIF in one click),
+RadioID's NXDN list, every radio setting. `#sim` after the
+address tries it with a simulated radio.
+
+| Document | What it is |
+|---|---|
+| [docs/network-link-spec.md](docs/network-link-spec.md) | The design this branch builds from |
+| [docs/channel-networks.md](docs/channel-networks.md) | How the channel editor, the network files and each mode's link control fit together |
+| [docs/networks-overview.md](docs/networks-overview.md) | How each network works, and how that maps to the radio |
+| [docs/location-sharing.md](docs/location-sharing.md) | Where a station's position travels in each mode, which standard defines it, and what is not built (P25 send, NXDN) |
+| [docs/p25-in-call-data.md](docs/p25-in-call-data.md) | What a Motorola P25 radio sends beside the voice (position, name), how far each part is understood, and what the firmware reads |
+| [docs/repeater-list-spec.md](docs/repeater-list-spec.md) | The repeater list: Tools > Repeaters finds repeaters near you or by call or name, tries one and adds it to the channels; its compact file format |
+| [docs/repeater-sources.md](docs/repeater-sources.md) | Where repeater lists come from (Icom, BrandMeister, RepeaterBook), what each allows, and the importers |
+| [docs/mode-gaps.md](docs/mode-gaps.md) | What is done and what is missing, by mode |
+| [docs/ram-report.md](docs/ram-report.md) | What each feature costs in RAM, and what this branch's image leaves out (the hotspot) |
+
+**State:** experimental. Nothing in this branch has been tried on a radio or on the air yet; everything below is
+tested on the computer only. DMR repeaters on a network, Fusion (Wires-X), P25 and NXDN hotspot reflectors and
+D-STAR are built on the common Link screen. M17's gateway commands open from the same tile and key but keep their
+earlier screen.
+
+**Base:** rebuilt on the upstream fork's `main` of late 2 December 2026 (`f72c12b`), with its Factory Classic display style,
+the M17 high-fidelity Codec 2 decoder and `#` addresses, the Dec 2 radio and codeplug fixes (dPMR receive, per-channel
+DMR CRC, 64 P25 trunking receive groups, P25 TX calibration), automatic digital RX level and GPS + BeiDou by default,
+on top of its earlier D-STAR text and D-PRS and Monitor toggle and Scan skip side keys. Where the two overlapped,
+the upstream's code was kept and this branch's settings and screens put on top, so every mode works the same way
+(below). The patch series is in `integration/current/`, applied after the upstream's own by
+`tools/build_current.py`.
+
+### Loading networks and talkgroup lists
+
+The radio holds no networks or lists of its own. Until they are loaded it shows numbers only: talkgroups and
+reflectors have no names, and the channel editor has no Network row. They go in over the programming cable with
+`net_write.py`, from a short definitions
+file in TOML that names each network, its list, and which of your channels is on which network
+([docs/channel-networks.md](docs/channel-networks.md) section 4). It comes ready to run in each
+[release](https://github.com/jeffgus/DM32-nxdn-p25/releases)'s `dm32-pc-tools.zip`, with the repeater list tools, the lists below and an example
+`my-networks.toml`; it needs Python 3.11 or newer (and `pip install pyserial` for a programming cable). From the
+unpacked folder:
+
+```sh
+python3 tools/net_write.py --port /dev/ttyUSB0 put my-networks.toml   # saves what it replaces first; Windows: --port COM3
+```
+
+A local build also makes it: `build/current/tools/net_write.py`, after `python3 tools/build_current.py`.
+
+- **Lists:** `docs/data/` has them in the form the loader reads: `dmr/` (BrandMeister and TGIF talkgroups),
+  `p25-nxdn/` (P25 and NXDN reflectors) and `dstar/` (REF, DCS and XRF reflectors with modules).
+- **NXDN caller names:** NXDN numbers its radios apart from DMR (16-bit unit IDs, radioid.net's separate NXDN list), so
+  the radio never looks an NXDN caller up in the DMR ID database. Download radioid.net's `nxdn.csv` yourself and add
+  `nxdn_ids = "nxdn.csv"` to your definitions file; `put` loads it with the lists, and NXDN calls show the caller's
+  call sign and first name ([docs/channel-networks.md](docs/channel-networks.md) 4). The web codeplug editor imports it too
+  (ID databases tab). P25 uses DMR IDs and the DMR ID
+  database as before.
+- **From a Pi-Star hotspot:** `net_write.py --from-dmrgateway dmrgateway` reads a copy of the hotspot's
+  `/etc/dmrgateway` and prints a `[[repeater]]` entry for each network it is on, with the hotspot's prefix and
+  width. Review them, name your channels in them and add them to your definitions file; nothing is sent to the
+  radio and passwords are not read ([section 4.1](docs/channel-networks.md#41-from-a-pi-star-hotspot)).
+- **In the web codeplug editor** (<https://jeffgus.github.io/dm32-web-cps-flasher/>, the codeplug editor that
+  matches each of this branch's releases): a **Networks** tab edits the definitions, and channels get **Network**,
+  **Prefix**, **Width**, **Default TG** and **Sends** columns and form rows. It imports your TOML definitions file and
+  a Pi-Star `DMRGateway` file, and writes them with the rest of the codeplug, with the talkgroup and reflector lists
+  and radioid.net's NXDN list ([section 4.2](docs/channel-networks.md#42-in-the-web-codeplug-editor)). Its Settings
+  area has every radio-wide setting, in tabs, and its Channels table has a tab per mode (All, DMR, P25, NXDN, YSF,
+  M17, D-STAR, FM), each with that mode's own columns; channels are reordered on All.
+
+### Choosing a talkgroup (DMR)
+
+A repeater on a direct network such as BrandMeister. Home names the talkgroup, and the **Talk** tile (or hold #)
+opens the network's directory. There are three ways to find a talkgroup in it:
+
+| Way | How |
+|---|---|
+| Scroll | The whole list, with Up/Down or the channel knob: favorites first, then every talkgroup in number order, each with its name |
+| Number | Type digits: the list jumps to that number, and OK uses it even when the list does not have it |
+| Name | The first row, **Search by name** |
+
+Hold OK on a talkgroup to make it a favorite.
+
+| Home | Quick menu | Directory | A number typed |
+|---|---|---|---|
+| ![Home](docs/screens/networks/01-home-direct.png) | ![Quick](docs/screens/networks/02-quick.png) | ![Directory](docs/screens/networks/03-directory.png) | ![Number](docs/screens/networks/04-number-typed.png) |
+
+Search by name goes through the whole list, here BrandMeister's 1,850 talkgroups, and a call that comes in is named
+from the same list without the talkgroup being a contact.
+
+| Search by name | Found | A call, named by the directory |
+|---|---|---|
+| ![Search](docs/screens/networks/15-search.png) | ![Found](docs/screens/networks/16-search-found.png) | ![Call](docs/screens/networks/14-rx-call.png) |
+
+### Reflector and node control: Link
+
+Quick tile 9, **Link**, on any network repeater, and a side key can be set to it. On a network where a talkgroup
+or reflector is dialed (SystemX, FreeDMR Dial-a-TG, DMR+), the radio makes the call itself for about a second and
+PTT keeps talking on the gateway talkgroup. The node answers by voice, so Home says only what was asked for.
+
+| Link | Sending | Sent | Home afterwards | After a disconnect |
+|---|---|---|---|---|
+| ![Link](docs/screens/networks/08-link-dialed.png) | ![Sending](docs/screens/networks/09-sending.png) | ![Sent](docs/screens/networks/10-sent.png) | ![Asked](docs/screens/networks/11-home-asked.png) | ![Not linked](docs/screens/networks/12-home-not-linked.png) |
+
+### Fusion: the same Link screen, for Wires-X
+
+On a YSF channel, tile 9 and the Link key open the same four rows. The directory holds the rooms you kept, by the
+names the node gave them, and reading it transmits nothing. **All rooms** and **Search by name** ask the node.
+Unlike DMR, a Wires-X node answers with data, so the radio shows the room the node itself reported.
+
+| Link | Directory | The node's rooms | Connected | Quick tile |
+|---|---|---|---|---|
+| ![Link](docs/screens/fusion/02-link.png) | ![Directory](docs/screens/fusion/06-directory.png) | ![Rooms](docs/screens/fusion/05-all-rooms.png) | ![Connected](docs/screens/fusion/07-connected.png) | ![Tile](docs/screens/fusion/08-quick-linked.png) |
+
+| Who is there |
+|---|
+| ![Who is there](docs/screens/fusion/09-who-is-there.png) |
+
+### P25 and NXDN: a hotspot's reflectors
+
+A P25 or NXDN hotspot links to the reflector whose number is the talk group you transmit on. Tile 8 opens the
+network's directory by name, and Home shows the name. Disconnect is a second of silence on the network's
+disconnect number that the radio sends itself; your talk group is not changed.
+
+| Home | Directory | Link | Disconnect sent |
+|---|---|---|---|
+| ![Home](docs/screens/p25-nxdn/01-home.png) | ![Directory](docs/screens/p25-nxdn/03-directory.png) | ![Link](docs/screens/p25-nxdn/04-link.png) | ![Sent](docs/screens/p25-nxdn/06-disconnect-sent.png) |
+
+### D-STAR: reflectors, and the gateway's own answer
+
+Every D-STAR channel has Link. The radio sends the link, unlink and status commands itself. A gateway answers
+with a short text as well as by voice; the radio decodes that text and shows it word for word.
+
+| Link | Directory | Linked | Unlinked |
+|---|---|---|---|
+| ![Link](docs/screens/dstar/02-link.png) | ![Directory](docs/screens/dstar/03-directory.png) | ![Linked](docs/screens/dstar/05-linked.png) | ![Unlinked](docs/screens/dstar/06-unlinked.png) |
+
+A reflector or module that is in no list is typed: **Link by name** takes `REF`, `DCS` or `XRF`, three digits and
+the module letter, and sends the link command.
+
+| Link by name | Sending | The gateway's answer |
+|---|---|---|
+| ![Typed](docs/screens/dstar/08-link-by-name.png) | ![Sending](docs/screens/dstar/09-link-by-name-sending.png) | ![Linked](docs/screens/dstar/10-link-by-name-linked.png) |
+
+### Parrot (echo test) and last heard, in every mode
+
+**Parrot (echo test)** is a row of every mode's Link screen (Quick tile 9): pick it, press PTT, talk, and hear
+yourself played back. The radio picks the right target for the mode and network:
+
+| Mode | Parrot |
+|---|---|
+| DMR | The network's echo: BrandMeister's parrot is a private call to 9990. On a hotspot's XLX reflector, the reflector's echo module when one is named so |
+| P25, NXDN | Talk group 10, the hotspot's own parrot |
+| Fusion | The node's parrot room, 00001 (a hotspot's YSFGateway has one) |
+| D-STAR | A switch: while on, every PTT goes to the gateway's echo (`       E`) until you turn it off or change channel |
+| M17 | The destination ECHO |
+
+**Recent** (**OK**, **3**) lists the last 12 calls on every digital mode, newest first: the stations you heard and
+your own transmissions (with an arrow), each mode's on its own channels. DMR, P25 and NXDN show the ID and talk group,
+Fusion the call sign and DG-ID, D-STAR and M17 the call sign (on D-STAR the station that talked, not the reflector:
+a short log of who was on). Commands Link sends are not listed. Home shows the last few under the call on the taller
+screens, in every mode. Picking an entry to talk to it works on DMR; on the other modes Recent is a list to read.
+
+Not tried on the air yet: whether your gateway answers the D-STAR echo, room 00001 and an XLX echo module.
+
+### D-STAR call routing: calling a station or a group
+
+On D-STAR a call can go to one station or a group instead of everyone, by call sign: the network finds where the
+station was last heard. Load a **D-STAR call list** in the web editor (QuadNet's Smart Groups, such as DSTAR1
+"QuadNet Array", are one click), then **Link**, **Call station/group**, and pick one: PTT goes there until you
+change channel, and Home shows its name. **Leave group** leaves a Smart Group, **CQCQCQ** goes back to everyone, and
+**OK** on a D-STAR station in Recent calls it back. The channel needs its repeater or hotspot call signs (RPT1, RPT2).
+To make room, this branch's release no longer has the small HTTP status page over the serial link.
+
+### What the radio can know about a link
+
+Whether the radio can show what a repeater or hotspot is linked to depends on the mode, not on this firmware.
+Where the node only answers by voice, the radio shows what it last asked for and marks it as asked.
+
+| Mode | Can the radio ask the node what it is linked to? | The answer comes as | What the radio shows | State here |
+|---|---|---|---|---|
+| Fusion (Wires-X) | Yes: a status request | Data: the node's call sign, the room's name, ID and station count | The room, as the node reported it | Built, computer tested |
+| D-STAR | Yes: the "I" command to the repeater or hotspot | Voice, and a 20-character text sent with it | The gateway's text, word for word, on the Link screen ("LINKED TO REF001 C"), and on Home while the answer is heard | Built, computer tested |
+| M17 | Yes: the INFO command to a gateway | Voice only | "Sent" | Command built; nothing to display |
+| DMR | Only where the network has a status number (the definition's status call) | Voice only | The talkgroup or reflector last asked for, marked "(asked)" | Built, computer tested |
+| P25, NXDN (hotspot) | No query known | Voice announcements from the hotspot, if any | The talk group you picked, with its name. That is what the next PTT links to, not a report from the hotspot | Built, computer tested |
+
+On DMR the radio also hears traffic, and a call's talkgroup is in every transmission. What that says about the
+link depends on how the network is reached:
+
+| DMR network type | Talkgroup heard on the air | Does it tell which talkgroup or reflector is linked? |
+|---|---|---|
+| Direct: system talkgroups (BrandMeister, TGIF, FreeDMR slot 1) | The real talkgroup of the call | Yes for that call: the radio shows its number and name. It does not show which other talkgroups are active on the repeater |
+| Dialed: a gateway talkgroup (DMR+ reflectors, FreeDMR Dial-a-TG, SystemX dialing) | Always the gateway talkgroup, such as 9 | No. Every reflector's traffic arrives on the same talkgroup, so the radio cannot tell them apart or see a change made by someone else |
+
+Nothing in these tables has been checked on the air. The command numbers and letters for D-STAR, P25 and NXDN
+gateways are from memory of how the common gateway software behaves (I, U, L), or from a hotspot's own lists
+(9999 Disconnect and 10 Parrot on P25 and NXDN).
+
+The screens are from the UI simulator at the DM-32UV's screen size, with a made-up directory. To load real
+networks and lists into a radio, see [Loading networks and talkgroup lists](#loading-networks-and-talkgroup-lists)
+above. The same loader binds P25, NXDN and D-STAR channels; the lists in `docs/data/` load as they are.
+
+**Not yet thought through: scanning.** Scan and dual watch work on channels. Once a repeater is one entry with a
+changing talkgroup, "scan my talkgroups" no longer maps to a list of channels, and scanning will need a rethink.
+That is out of scope for now and noted in the design.
+
+### A caller's name and where it is
+
+Home's call line works the same in every mode: who is calling, where the call goes, and, when the caller sends its
+position, how far away and which way. Forms that do not fit take turns every 3 seconds, so nothing is dropped for
+good. One setting, **Settings > Location > Send in calls**, sends our own position in every mode that can carry
+one, with as much as the mode carries (course, speed and altitude where it can).
+
+| Mode | Caller's name | Caller's position | Ours sent |
+|---|---|---|---|
+| DMR | Talker alias, or the stored contact | GPS Info in the call | Position |
+| P25 | The name Motorola radios send ("Soft ID"), and the stored contact | The position Motorola radios send in the call | Our name (Soft ID), per channel, off by default |
+| Fusion (YSF) | The call sign | From the call's data | Position, course, speed |
+| M17 | The call sign | GNSS META | Position, course, speed, altitude |
+| D-STAR | The call sign | D-PRS or NMEA in the slow data | Position, course, speed, altitude |
+| NXDN | The stored contact | Not built | Not built |
+
+The P25 name and position were worked out from over-the-air recordings of the owner's own Motorola radios
+([docs/p25-in-call-data.md](docs/p25-in-call-data.md)). The position is receive only. Our own name is sent the same
+way on a P25 channel whose **Talker alias** row is set to On; whether a Motorola radio shows it has not been tried on
+the air yet.
+
+| P25: the caller's name | With its range | The line's next turn | A range without a name |
+|---|---|---|---|
+| ![Name](docs/screens/p25-caller/01-name.png) | ![Range](docs/screens/p25-caller/02-name-range.png) | ![Turn](docs/screens/p25-caller/03-next-turn.png) | ![Range only](docs/screens/p25-caller/04-range-no-name.png) |
+
+Also on this branch: Wires-X favorites (hold **OK** on a room, up to 7) and the M17 Quick menu's CAN and destination
+with gateway commands (link, info, unlink) sent without PTT. The side key functions **Link** and **Timeslot** are
+numbers 23 and 24, after the upstream's Scan skip (21) and Monitor toggle (22): a side key set to Link or Timeslot on
+an earlier build of this branch needs setting again.
+
+### Putting a channel on a network, on the radio
+
+The channel's settings have a **Network** row under Mode. OK steps through None and the networks the radio holds
+that fit the channel's mode; saving the channel writes the choice with it, and the network's talkgroups or
+reflectors are then what Talk to and Link offer on that channel.
+
+| A plain DMR channel | OK: the first network | Saved | Home names the talkgroup |
+|---|---|---|---|
+| ![None](docs/screens/channel-editor/01-none.png) | ![BrandMeister](docs/screens/channel-editor/02-brandmeister.png) | ![Saved](docs/screens/channel-editor/03-saved.png) | ![Home](docs/screens/channel-editor/04-home.png) |
+
+| Mode stepped to P25 | A hotspot's reflectors | D-STAR: its own kind only | FM: no row |
+|---|---|---|---|
+| ![P25](docs/screens/channel-editor/05-mode-p25.png) | ![Reflectors](docs/screens/channel-editor/06-p25-reflectors.png) | ![D-STAR](docs/screens/channel-editor/07-dstar.png) | ![FM](docs/screens/channel-editor/08-fm-no-network.png) |
+
+The Mode row steps one channel through every mode the radio runs, and the rows under it change to what that mode
+uses:
+
+| DMR | P25 | NXDN | Fusion | M17 | D-STAR | FM |
+|---|---|---|---|---|---|---|
+| ![DMR](docs/screens/channel-editor/11-mode-dmr.png) | ![P25](docs/screens/channel-editor/12-mode-p25.png) | ![NXDN](docs/screens/channel-editor/13-mode-nxdn.png) | ![Fusion](docs/screens/channel-editor/14-mode-ysf.png) | ![M17](docs/screens/channel-editor/15-mode-m17.png) | ![D-STAR](docs/screens/channel-editor/16-mode-dstar.png) | ![FM](docs/screens/channel-editor/17-mode-fm.png) |
+
+A DMR channel on a network has more rows: the digit a hotspot puts before that network's numbers (**Hotspot
+prefix**), how many digits follow it (**Width**, 1 to 7, shown with a prefix; 6 unless changed), the talkgroup the
+channel starts on (**Default TG**), and a line, **Sends**, with the number PTT sends for it: 5003100 for talkgroup
+3100 with prefix 5, or "Too long" when the talkgroup has more digits than the width.
+
+| Hotspot prefix: OK steps None, 0 to 9 | Default TG: typed |
+|---|---|
+| ![Prefix](docs/screens/channel-editor/09-hotspot-prefix.png) | ![Default TG](docs/screens/channel-editor/10-default-tg.png) |
+
+The Network row is there on DMR, P25, NXDN and D-STAR channels when the radio holds at least one network. The
+networks and their lists still come from the computer (`net_write.py`). A network can say which modes it is for
+(`modes = ["p25", "nxdn"]` in its definition), and is then offered to channels of those modes only; one that does
+not say is offered to every mode its kind allows. Deleting a channel removes its network binding with it.
+Built and tested on the computer only.
+
+### Repeaters near you
+
+**Tools**, **Repeaters** (the last row) lists the repeaters nearest the radio's GPS position, with distance and
+direction, from a repeater list loaded beside the codeplug, not in it. **Search call or name** finds one anywhere in
+the list. On a repeater, **Try** tunes the radio to it for now so you can listen and key up; the knob, an arrow or
+**End try** puts you back where you were, and nothing was saved. **Add to channels** stores it in the zone in use,
+in the mode you picked, with its tone, colour code, NAC, CAN or D-STAR route.
+
+Build a list from Icom's repeater list, BrandMeister or your own RepeaterBook export
+([docs/repeater-sources.md](docs/repeater-sources.md)) and load it with `python3 tools/net_write.py
+repeaters repeaters.rlst` from the release's `dm32-pc-tools.zip` (its README has the steps). The simulator ([in the browser](https://jeffgus.github.io/DM32-nxdn-p25/): **Repeaters near
+Boston**) has a made-up list of 28 repeaters ([docs/data/repeaters/sample.csv](docs/data/repeaters/sample.csv)).
+
+| Nearby | A repeater | Trying it |
+|---|---|---|
+| ![The nearby list](docs/screens/repeaters/01-nearby.png) | ![A D-STAR repeater's screen](docs/screens/repeaters/02-repeater.png) | ![Home while trying](docs/screens/repeaters/03-trying.png) |
+
+### Trying the screens on a computer
+
+The same simulator runs in a browser: <https://jeffgus.github.io/DM32-nxdn-p25/>. `python3 tools/ui_live.py` opens the radio's screen in a window, with a keypad beside it. It runs the firmware's own
+UI code on the project's UI simulator, so the screens, the keys and the search are the real ones. The radio behind
+them is a stand-in: a gateway that always links, a Wires-X node with a fixed room list. Nothing is transmitted.
+
+It needs the firmware tree first (`python3 tools/build_current.py`, once), Python's `tkinter`, and a C compiler.
+
+| Loaded | From | Entries |
+|---|---|---|
+| BrandMeister talkgroups | `docs/data/dmr/brandmeister-talkgroups.txt` (or `--bm FILE`) | 1,850 |
+| P25 reflectors | `docs/data/p25-nxdn/p25-reflectors.txt` | 484 |
+| NXDN reflectors | `docs/data/p25-nxdn/nxdn-reflectors.txt` | 439 |
+| D-STAR reflectors and modules | `docs/data/dstar/{ref,dcs,xrf}-modules.tsv` | 5,510 |
+
+The "Channel" buttons put the channel on view in a mode and on a network (DMR on BrandMeister, DMR through a
+dialed hotspot, P25, NXDN, D-STAR with and without a directory, Fusion, M17) and start over. Keyboard: arrows, Enter
+(OK), Esc (Back), digits, `q` Quick menu, `m` menu, `l` Link, `t` Talk to, space PTT; Shift or a right click is a
+long press. The two dialed DMR networks and the Fusion rooms still use the simulator's made-up lists.
+
+---
+
 [![Regálame un radio en Throne](https://img.shields.io/badge/Throne-Reg%C3%A1lame%20un%20radio-ff69b4?style=for-the-badge)](https://throne.com/lyraarsgoetia) [![Apóyame en Ko-fi](https://img.shields.io/badge/Ko--fi-Ap%C3%B3yame-ff5e5b?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lyraarsgoetia)
 
 **¿Quieres firmware para tu radio?** Regálamelo desde mi lista de deseos y lo porto: **<https://throne.com/lyraarsgoetia>** · *Want firmware for your radio? Gift it from my wishlist and I'll port it.*

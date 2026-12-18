@@ -497,6 +497,142 @@ def check_monitor_cw():
 		run(binary)
 
 
+def apply_branch_series(tree, dstar=True):
+	"""This branch's patches (jeffgus), on top of every patch of the fork's, including those main() applies after
+	prepare()"""
+	# The catalogs synced with the fork's sources first (the fork syncs them after its last patch): this branch's
+	# patches carry only their own strings
+	run('python3', tree / 'tools/i18n.py', '--sync', cwd=tree)
+	if dstar:
+		run('git', 'apply', '--binary', PATCH_DIR / 'dstar-series.patch', cwd=tree)
+	# This branch's series, on top of the fork's own (re-fitted 2026-12-02 onto the fork's main).
+	# YSF: Wires-X node control behind the common Link screen (status, room list, search, connect, disconnect);
+	# CONFIG_YSF_WIRESX. It takes the place of the fork's ysf-wiresx.patch and ysf-wiresx-reply.patch: the patch backs
+	# those out first (the fork's shared receiver fixes, ysf-wiresx-soft-rx.patch, stay)
+	run('git', 'apply', '--binary', PATCH_DIR / 'link-wiresx.patch', cwd=tree)
+	# M17 Quick menu, gateway commands and META; YSF position; Wires-X favorites
+	run('git', 'apply', '--binary', PATCH_DIR / 'm17-ysf-interactive.patch', cwd=tree)
+	# DMR repeaters on a network: a channel bound to a network definition, talkgroups by name from a directory file,
+	# the node's commands as calls the radio keys itself, the Link and directory screens; CONFIG_DMR_NETWORKS
+	run('git', 'apply', '--binary', PATCH_DIR / 'dmr-networks.patch', cwd=tree)
+	run('git', 'apply', '--binary', PATCH_DIR / 'link-fusion.patch', cwd=tree)
+	run('git', 'apply', '--binary', PATCH_DIR / 'link-p25-nxdn.patch', cwd=tree)
+	# (its D-STAR sources are in dstar-series.patch, applied above; the rest of it is behind CONFIG_DSTAR)
+	run('git', 'apply', '--binary', PATCH_DIR / 'link-dstar.patch', cwd=tree)
+	run('git', 'apply', '--binary', PATCH_DIR / 'sim-live.patch', cwd=tree)
+	run('git', 'apply', '--binary', PATCH_DIR / 'channel-network.patch', cwd=tree)
+	# What the network-logic-verifier agent found (docs/channel-networks.md): numbers a prefix can't send, a pick that
+	# outlived its channel, the prefix on P25 and NXDN commands, dialed networks offered to those, the editor's saves
+	run('git', 'apply', '--binary', PATCH_DIR / 'network-fixes.patch', cwd=tree)
+	# A caller's position in a D-STAR call's slow data (CONFIG_DSTAR_GPS; its D-STAR sources are in
+	# dstar-series.patch), and a caller's speed, course and altitude read and shown on YSF, M17 and D-STAR
+	run('git', 'apply', '--binary', PATCH_DIR / 'call-position.patch', cwd=tree)
+	# P25: the position a caller sends in its link control (a manufacturer-specific word, learned off the air), read
+	run('git', 'apply', '--binary', PATCH_DIR / 'p25-position.patch', cwd=tree)
+	# P25: a caller's name, read from the low speed data (a manufacturer-specific message, learned off the air)
+	run('git', 'apply', '--binary', PATCH_DIR / 'p25-alias.patch', cwd=tree)
+	# What the re-fit onto the fork's main needed: our YSF call line on the fork's portrait YSF Home, tests matched to
+	# the fork's changed setups
+	run('git', 'apply', '--binary', PATCH_DIR / 'upstream-refit.patch', cwd=tree)
+	# The catalogs, last: every string of the patches above, synced (tools/i18n.py --sync) and translated
+	run('git', 'apply', '--binary', PATCH_DIR / 'i18n-catalogs.patch', cwd=tree)
+	# The repeater list (Tools > Repeaters): find repeaters near the position or by call or name, try one on the VFO,
+	# add it to the channels; its own strings and their translations come with it (CONFIG_REPEATER_LIST)
+	run('git', 'apply', '--binary', PATCH_DIR / 'repeater-list-series.patch', cwd=tree)
+	# Settings > Display > Units: every distance, speed and altitude the radio shows in metric or imperial (miles,
+	# mph, feet); its own strings and their translations come with it
+	run('git', 'apply', '--binary', PATCH_DIR / 'units-setting-series.patch', cwd=tree)
+	# Tools > Caller details: the last station heard in any mode (its call sign or name, where its call went, its
+	# text, position, distance and movement), in place of the D-STAR-only Tools > D-STAR RX
+	run('git', 'apply', '--binary', PATCH_DIR / 'caller-details-series.patch', cwd=tree)
+	# P25 Soft ID: the caller's name taken from one RS-checked copy, and our radio name sent in the low speed data on a
+	# channel whose Talker alias row is on (CONFIG_P25_ALIAS); its own string and translations come with it
+	run('git', 'apply', '--binary', PATCH_DIR / 'p25-alias-tx.patch', cwd=tree)
+	# Network fixes (GitHub issues #1, #2): the channel editor's binding waits for its channel's write; stored P25 and
+	# NXDN channels get Link and the directory; the radio core takes a changed binding once; the list loader keeps one
+	# separator per file and warns about lines it leaves out
+	run('git', 'apply', '--binary', PATCH_DIR / 'network-bugfixes.patch', cwd=tree)
+	# Network follow-ups: the editor hands the binding over before the channel's write (a failing write drops it); a
+	# list's first line with a trailing tab and lines that can't be read are warned about; the DMR VFO is on no
+	# network; the Wires-X favorites and their names in one storage job
+	run('git', 'apply', '--binary', PATCH_DIR / 'network-followups.patch', cwd=tree)
+	# RadioFoundry PR #1377 (DM-32UV digital transmit): DAC_CONTROL, the LNA between bursts, FD6818 0x40 and 0x50 at
+	# DMR key-up on set-up A. Four sections, one per PR commit; any one can be deleted from the file
+	run('git', 'apply', '--binary', PATCH_DIR / 'pr1377-dm32-tx.patch', cwd=tree)
+	# Network mode guard: a channel or VFO tuned in any mode but DMR is on no DMR network (the radio core clears the
+	# state), and a DMR command call is keyed only on a DMR channel on a network
+	run('git', 'apply', '--binary', PATCH_DIR / 'network-mode-guard.patch', cwd=tree)
+	# Hotspot prefix: the channel editor's Width row and a line of what the default talkgroup is sent as; the loader's
+	# --from-dmrgateway prints [[repeater]] tables to review from a copy of a Pi-Star DMRGateway file
+	run('git', 'apply', '--binary', PATCH_DIR / 'hotspot-prefix.patch', cwd=tree)
+	# NXDN callers' names from radioid.net's NXDN list (the directory NXDNID), never the DMR ID database
+	run('git', 'apply', '--binary', PATCH_DIR / 'nxdn-ids.patch', cwd=tree)
+	# Settings keys: nearly every radio-wide setting as a codeplug settings key (0xD900-0xD9FF), applied and written back
+	# by the housekeeping task; the Settings fixes (one Talk permit list, the VOX row, Reply window's codeplug choice,
+	# what Default does on the side keys, rows for features not built left out, clearer value names)
+	run('git', 'apply', '--binary', PATCH_DIR / 'settings-keys.patch', cwd=tree)
+	# XLX over DMR: --from-dmrgateway turns the hotspot's XLX network into a dialed network whose list picks the startup
+	# reflector's modules by private call (Base + n), named from the gathered reflector data
+	run('git', 'apply', '--binary', PATCH_DIR / 'xlx-dmr.patch', cwd=tree)
+	# Parrot (echo test) on every mode's Link (D-STAR: PTT to the gateway's echo until off; YSF: room 00001) and one
+	# Recent for every digital mode, our own calls included (tester requests, 2026-12-08)
+	run('git', 'apply', '--binary', PATCH_DIR / 'parrot-recent.patch', cwd=tree)
+	# D-STAR call routing: a call list (a network of kind calls, one for every D-STAR channel) picked from Link, PTT's
+	# destination for now (Parrot's), Leave group, reply from Recent (owner's design, 2026-12-08)
+	run('git', 'apply', '--binary', PATCH_DIR / 'dstar-calls.patch', cwd=tree)
+	# A talkgroup's timeslot from a list column (columns.slot), kept first in its entry's line: the loader only so far
+	run('git', 'apply', '--binary', PATCH_DIR / 'tg-slot.patch', cwd=tree)
+	# (APRS AFSK twist: the fork's own since e11171e, PR #441, applied in prepare())
+	# SmartBeaconing settings (Kenwood's units and defaults) on their own page, codeplug key aprsSmart 0xD970
+	run('git', 'apply', '--binary', PATCH_DIR / 'smartbeaconing.patch', cwd=tree)
+	# The fork's D-STAR suffix key (0x000B, dstar-rfb-interop.patch) in the codeplug key table, which check_keys reads
+	if dstar:
+		run('git', 'apply', '--binary', PATCH_DIR / 'dstar-suffix-key-doc.patch', cwd=tree)
+	# The D-STAR transmit audio fix is the fork's now (its dstar-voice-tone.patch, ported from ours, b50da3a8); this is
+	# what settings-keys needs of it: the D-STAR TX tone key's fourth value (0xD941, 0 Treble to 3 Normal)
+	if dstar:
+		run('git', 'apply', '--binary', PATCH_DIR / 'dstar-tone-key.patch', cwd=tree)
+	# Key assignments in the upstream fork's numbers (layout 3, marker 0x4B03): this branch's earlier releases stored
+	# Link as 23 and Timeslot as 24, which the fork now uses for DG-ID up and down; layout 2 is read with those moved
+	# to 27 and 28, so a key set before keeps its function (owner's decision, 2026-12-12)
+	run('git', 'apply', '--binary', PATCH_DIR / 'keyfn-migrate.patch', cwd=tree)
+	# Network command calls: a refusal ends by itself (no PTT is held to let go of), and in dual watch a P25, NXDN or
+	# D-STAR command goes out on the selected channel, as PTT does (found by the verifier while porting to the fork).
+	# Also uiSignalToolsTest finds the DTMF row by its label: Repeaters follows it in Tools
+	run('git', 'apply', '--binary', PATCH_DIR / 'net-cmd-refusal.patch', cwd=tree)
+	# List import log: every line of a talkgroup, reflector, call or NXDN ID list that the loader leaves out or changes
+	# is listed with its line number and the reason (a number in the second column says to put it first; a repeated
+	# number names the line it is on); repeats are counted in a warning
+	run('git', 'apply', '--binary', PATCH_DIR / 'list-import-log.patch', cwd=tree)
+	# Every mode linked with LTO (the DM-32's default since fork 11fd0ff): the UI task 32 words more (its deepest path was
+	# 84 bytes over), the start task 16, and the heap as much more (boards/dm32/freertos_board.h)
+	run('git', 'apply', '--binary', PATCH_DIR / 'lto-stacks.patch', cwd=tree)
+	# Bubble lists: Link on every mode, Repeaters, Find, the message view and every other list with a help text or a
+	# header drawn in the Bubble style (the text in a card, smaller pills below it), not in the classic layout
+	run('git', 'apply', '--binary', PATCH_DIR / 'ui-bubble-lists.patch', cwd=tree)
+	# The status bar's battery as the icon alone, without the percentage beside it (owner, 2026-12-16)
+	run('git', 'apply', '--binary', PATCH_DIR / 'status-battery-icon.patch', cwd=tree)
+	# Settings > Display > Battery: the status bar's battery as an icon (default), a percentage or both; key 0xD921
+	run('git', 'apply', '--binary', PATCH_DIR / 'battery-style-setting.patch', cwd=tree)
+	# A refused PTT (NO TX: a DMR repeater that did not answer, RX only, the TX timeout) on the Bubble cards, not the
+	# Classic Home (tester report, 2026-12-17)
+	run('git', 'apply', '--binary', PATCH_DIR / 'bubble-tx-denied.patch', cwd=tree)
+	# A channel's link target, one per channel in every mode, in its binding (key 0xD400+, with or without a network):
+	# a dialed entry, a P25/NXDN talk group, a D-STAR reflector and module, a Wires-X room, an M17 reflector (text);
+	# net_cfg.c, the storage job and net_write.py's `link` (owner, 2026-12-17)
+	run('git', 'apply', '--binary', PATCH_DIR / 'link-target-record.patch', cwd=tree)
+	# The channel editor's Link to row that sets it
+	run('git', 'apply', '--binary', PATCH_DIR / 'link-target-editor.patch', cwd=tree)
+	# Hold 9 on Home links the channel's link target as its Link would (no target: a toast; trunked: a speed dial)
+	run('git', 'apply', '--binary', PATCH_DIR / 'link-hold-9.patch', cwd=tree)
+	# "Asked" in every mode: a Wires-X connect or disconnect is confirmed only by a reply naming that room (or none);
+	# any other leaves it asked, shown so on Link and the tile; the radio never keys again by itself
+	run('git', 'apply', '--binary', PATCH_DIR / 'link-asked.patch', cwd=tree)
+	# Wires-X replies over a poor path: a Data FR frame kept with one good half, a status or link reply read from its
+	# first 60 bytes, and "Reply damaged" (not "No answer") for a reply that arrived and could not be read
+	run('git', 'apply', '--binary', PATCH_DIR / 'wiresx-rx-damaged.patch', cwd=tree)
+
+
 def main():
 	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 	ap.add_argument('--tree', type=Path,
@@ -524,6 +660,12 @@ def main():
 	                help='build experimental D-STAR DV for the VFO and stored channels (RF unverified)')
 	ap.add_argument('--dstar-tx-gmsk', action='store_true',
 	                help='use the experimental Gaussian D-STAR transmitter through the modem FM sample RAM')
+	ap.add_argument('--hotspot', action=argparse.BooleanOptionalAction, default=False,
+	                help='build the MMDVM hotspot mode (11 KB of main RAM): the HTTP status page and the '
+	                     'single-frequency repeater are then left out to make room (docs/ram-report.md)')
+	ap.add_argument('--ui-kawaii', action=argparse.BooleanOptionalAction, default=True,
+	                help="build the upstream fork's cute-style UI layer (CONFIG_UI_KAWAII, which turns on its Bubble UI: "
+	                     'bubbles, photo, palettes; about 53 KB of flash, which the full image has only with LTO)')
 	ap.add_argument('--no-m17', action='store_true', help='build with CONFIG_M17=n (M17 voice; Codec 2 real time on the MCU unverified)')
 	ap.add_argument('--no-mdc1200', action='store_true', help='build with CONFIG_MDC1200=n (MDC-1200 ID on FM channels)')
 	ap.add_argument('--weak-uhf-rx', action=argparse.BooleanOptionalAction, default=True,
@@ -572,6 +714,10 @@ def main():
 	if default_lang != 'en':
 		languages.add(LANGUAGES[default_lang])
 	extra = set(args.extension)
+	# This branch's series has the caller (Caller details included), networks, repeater and units features built in
+	# (the fork's overlays of them are this branch's pull requests); only the battery saver is the fork's own
+	if extra - {'saver'}:
+		ap.error('--extension %s: this branch builds it in already' % ', '.join(sorted(extra - {'saver'})))
 	caller = extra & {'p25-gps', 'p25-alias', 'dstar-gps', 'ysf-gps', 'm17-gps', 'caller-details'}
 	directory = extra & {'networks', 'repeaters'}
 	if sum((bool(caller), bool(directory), 'units' in extra)) > 1:
@@ -672,10 +818,17 @@ def main():
 	run('git', 'apply', '--binary', PATCH_DIR / 'aprs-symbol-comment.patch', cwd=tree)
 	run('git', 'apply', '--binary', PATCH_DIR / 'my-radio-digital-identity.patch', cwd=tree)
 	run('git', 'apply', '--binary', PATCH_DIR / 'squelch-level-one.patch', cwd=tree)
-	# The UI simulator with every mode (uiSimAll) and its live mode, for tools/ui_live.py and tools/ui_web
-	run('git', 'apply', '--binary', PATCH_DIR / 'sim-live.patch', cwd=tree)
-	# Settings > Display > Battery display: the status bar's battery icon, percentage or both
-	run('git', 'apply', '--binary', PATCH_DIR / 'battery-display.patch', cwd=tree)
+	# The start-up task's deepest path without the settings copy on it: more of its stack free
+	run('git', 'apply', '--binary', PATCH_DIR / 'start-identity-stack.patch', cwd=tree)
+	# UTM / MGRS in integers (and the iMet coordinates, experimental/sonde/imet.h): nothing else links double and its
+	# libm, about 8 KB of flash
+	run('git', 'apply', '--binary', PATCH_DIR / 'gps-integer-math.patch', cwd=tree)
+	# The 64-bit divisions in one assembly body for the four: smaller than libgcc's and no slower in any case
+	run('git', 'apply', '--binary', PATCH_DIR / 'div64.patch', cwd=tree)
+	# This branch's series, after every patch of the fork's (it has the fork's caller, networks, repeater and units
+	# overlays built in)
+	apply_branch_series(tree)
+	# Experimental P25 Phase 2 data receive (this repository's, on top of the branch series)
 	if args.p25_phase2:
 		run('git', 'apply', '--binary', PATCH_DIR / 'data-rx.patch', cwd=tree)
 	run('python3', tree / 'tools/i18n.py', '--sync', cwd=tree)
@@ -696,6 +849,14 @@ def main():
 		version = version[:7] + '-p2gmsk' if args.p25_phase2 else version + '-gmsk'
 	# Reserve more main RAM for the private D-STAR build while keeping the host link and APRS enabled.
 	dstar_options = ('CONFIG_NET_HTTP=n', 'CONFIG_SFR=n') if dstar or 'satellite' in args.with_modules or args.p25_phase2 else ()
+	# Without the hotspot. The HTTP status page is off: its 4.7 KB of flash went to D-STAR call routing (owner's
+	# decision, 2026-12-08). The single-frequency repeater is off too: with the upstream fork's f899bdb work the image
+	# was 45 KB over flash, and the owner chose SFR and the fork's Kawaii UI layer to go (2026-12-12). The Kawaii UI
+	# (and with it the Bubble UI) is back on since the re-fit onto fork 11fd0ff, linked with LTO (the full variant
+	# always is). The fork's satellite TLE store (about 30 KB) stays out: the full image is a custom preset here, so the
+	# fork's Full-only SATELLITE_TLE=y below does not apply (--with satellite builds it, without D-STAR and M17)
+	if not args.hotspot:
+		dstar_options = ('CONFIG_HOTSPOT=n', 'CONFIG_NET_HTTP=n', 'CONFIG_SFR=n')
 	variant = ('VARIANT=' + args.variant,) if args.variant != 'full' else ()
 	bench_options = ()
 	if args.bench_tx_1p25m:
@@ -703,12 +864,14 @@ def main():
 		bench_options = (f'BUILD=build/dm32{variant_suffix}-bench-1p25m',)
 		version += '-bench-1p25m'
 	custom = (args.without or args.with_modules or not args.dstar or args.no_m17 or args.no_mdc1200 or bench_options
-	          or args.p25_phase2 or args.dstar_tx_gmsk or args.lang or args.default_lang or args.lto or extra)
+	          or args.p25_phase2 or args.dstar_tx_gmsk or args.lang or args.default_lang or args.lto or extra
+	          or not args.hotspot or not args.ui_kawaii)
 	preset = 'custom' if custom else args.variant
 	options = {name: 'n' for key, name in OPTIONAL_MODULES.items() if key in disabled}
 	options['M17'] = 'n' if 'm17' in disabled else 'y'
 	options['MDC1200'] = 'n' if 'mdc1200' in disabled else 'y'
 	options['DSTAR'] = 'y' if dstar else 'n'
+	options['UI_KAWAII'] = 'y' if args.ui_kawaii else 'n'
 	# --lang is a selection: the languages it does not name are left out, so several catalogs share the flash.
 	# Without it, the tree's own defaults apply; --default-lang only adds its catalog and the start switch.
 	if args.lang:
@@ -735,6 +898,9 @@ def main():
 	if 'repeaters' in extra:
 		options['REPEATER_LIST'] = 'y'
 	lto_options = ('LTO=1',) if args.lto or args.variant == 'full' else ()
+	# The board registry first, by itself: its rule reads every board's switches, and the CONFIG_ values below
+	# reach it through the environment (CONFIG_NET_HTTP=y stops on a board without TCP)
+	run('make', 'BOARD=dm32', 'CROSS=' + args.cross, 'registry', cwd=tree)
 	run('make', '-j%d' % args.jobs, 'BOARD=dm32', 'CROSS=' + args.cross, 'GITVERSION=' + version,
 	    'GITDIRTY=', 'RFOUNDRY_GIT_TIME=' + git_time, 'RFOUNDRY_PRESET=' + preset, *variant, *bench_options, *lto_options,
 	    *(f'CONFIG_{name}={value}' for name, value in options.items()), *dstar_options, *p25_phase2_options, 'all', 'stack-check', cwd=tree)

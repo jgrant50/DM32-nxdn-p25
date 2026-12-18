@@ -185,7 +185,14 @@ DM-32 build, but sending typed text has not been checked on the physical radio.
 The screen shows:
 - The PTT line with the talkgroup.
 - The NAC or RAN.
-- The caller's talkgroup and unit ID during a call.
+- The caller's talkgroup and unit ID during a call, and on P25 how far away the caller is when it sends its
+  position ([Sharing your position in calls](#sharing-your-position-in-calls)).
+- On P25, the caller's name before its ID when its radio sends one (`N0CALL ID 3101234 > TG 7`). Some Motorola
+  radios repeat the name set in them, up to eight characters, beside the voice. It appears two to three seconds
+  into the call, once it was received twice with no difference. Where the line is too narrow for the name, the ID,
+  the talkgroup and the distance together, it changes every 3 seconds so that each is shown in turn. **Settings >
+  Talk & listen > Show talker alias** turns it off. Receive only: the radio sends no name on P25. Not yet tried on
+  the air.
 
 Calls on another talkgroup, NAC or RAN, or encrypted calls that are not decrypted, show but do not play. An encrypted P25 call shows why on a second line ([AES-256](#aes-256-conventional-voice)).
 
@@ -230,11 +237,53 @@ setting. Match the ID the hotspot checks for the protocol you are using.
 Both the VFO and stored channels use YSF Source when it is set. The general field supplies it otherwise.
 YSF sends the callsign in the header for both DN and VW. Set the TX DG-ID expected by the repeater.
 
+**YSF Wires-X rooms.** On a YSF channel, **Quick menu › 3 Wires-X** (**9** in the VFO; or **Tools › Wires-X**) opens the node screen.
+**Status** asks the node (a repeater, or a hotspot running YSFGateway) which room it is in. **Rooms** lists its rooms
+20 at a time; **OK** on a room connects the node to it. **Search rooms**, **Connect by ID** (5 digits) and
+**Disconnect** do what they say. Opening the screen sends nothing. Each row transmits a request for about half a
+second without PTT, and only where PTT would be allowed and the channel is idle. Host tested against a simulated node
+only: not yet confirmed on the air ([ysf-wiresx.md](ysf-wiresx.md)).
+
 YSF, conventional P25 and NXDN send a 200 ms synchronization preamble before the first call frame.
 The transmitter starts microphone capture after the modem changes to transmit mode.
 
 The Pi-Star live log shows where a call stops. If nothing at all appears while you transmit, the hotspot does not
 hear a valid signal. Report it with the radio's version, mode and frequency.
+
+## Sharing your position in calls
+
+**Settings › Location › Send in calls** (off by default) puts your position into your voice calls, so the people
+listening see how far away you are and in which direction. One switch covers every mode that can carry it.
+
+| Mode | With Send in calls on | A caller's position |
+|---|---|---|
+| DMR | In every call (GPS Info) | Shown |
+| Fusion (YSF) | In DN and V/D mode 1 calls; not in VW | Shown |
+| M17 | In every call | Shown |
+| D-STAR | As a D-PRS report in the slow data, at the start of a call and about every 5 seconds | Shown, from D-PRS reports and from the GPS sentences older radios send |
+| P25 | Nothing is sent | Shown, from radios that send it inside the voice call (a Motorola format) |
+| NXDN | Nothing is sent | Not shown |
+
+- The position is the one when you press PTT: from the GPS, or the fixed position you typed in.
+- Home shows a caller's position as distance and bearing ("N0CALL 12.3 km NE"), or as coordinates when the radio
+  has no position of its own.
+- When the caller also sends its speed, course and altitude, the line changes every 3 seconds between the range and
+  those: "N0CALL 45 km/h 270° 1250 m" (on a narrow screen without the call sign). What it does not send is left
+  out; a station standing still shows no course. Fusion carries speed and course, M17 and D-STAR also the altitude,
+  DMR none of them. Your own go out with your position when the GPS has them.
+- **On D-STAR your position can leave the channel.** A repeater or hotspot gateway with D-PRS that hears you may
+  forward it to APRS-IS, the public APRS network, where sites such as aprs.fi show your call sign and position to
+  anyone. Leave Send in calls off if you do not want that.
+- **P25 is receive only.** Some P25 radios with location sharing on send their position inside the voice call.
+  Home then shows it after the call: "ID 3101234 > TG 7 12.3 km NE", or "ID 3101234 12.3 km NE" on a narrow screen.
+  There is no speed, course or altitude. It works direct and through a repeater, and for encrypted calls. The format
+  is not published: it was learned from recordings, checked for north latitudes and west longitudes, and assumed
+  for south. Your own position is never sent on P25.
+- NXDN has no open, in-voice way to do this, so nothing is built for it.
+  [location-sharing.md](location-sharing.md) says what exists in each mode and what was and was not checked.
+- Host tested only: none of it has been tried against another make of radio or a gateway by this project.
+
+Reporting your position to an APRS gateway over DMR is a different thing, set under the APRS settings.
 
 ## Using a P25 trunk channel
 

@@ -30,11 +30,11 @@ done <<'SCRIPTS'
 
 ok
 ok 5 ok down down down
-p25 nxdn dstar dlmode:p25 p25rx:1234567,100
-p25 nxdn dstar dlmode:dstar dstarmessage:Hello_from_N0CALL
-p25 nxdn dstar dlmode:m17 m17rx:N0CALL,ALL,0
-p25 nxdn dstar t3 ok
-p25 nxdn dstar dlmode:ysf ysfrx:N0CALL quick down ok
+allmodes netdefs net:bm linkkey 3 1
+allmodes dlmode:dstar net:ds linkkey
+allmodes dlmode:ysf wxnode:on linkkey wait:3000
+allmodes dlmode:m17 quick down ok
+allmodes netdefs dlmode:p25 net:air linkkey
 SCRIPTS
 [ "$fails" -eq 0 ] && echo "ui_web: the page's simulator draws what the native simulator draws"
 exit "$fails"

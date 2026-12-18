@@ -3,7 +3,9 @@
 # publishes it as a new release: v<YYYY.MM.DD>-<short commit>, with rfoundry-dm32-<version>.bin, its
 # rfoundry-release/1 manifest and SHA256SUMS. The web flasher (dm32-web-cps-flasher, its Sync firmware workflow) picks
 # up the latest release and installs it from then on.
-# A manual run (Actions > Firmware > Run workflow) does the same, with an optional version name of your own.
+# A manual run (Actions > Firmware > Run workflow) does the same, with an optional version name of your own. On a
+# branch other than main it builds the full image only (the preset and mode-combination images when asked) and
+# publishes it as a pre-release marked experimental, never as the latest release.
 #
 # Never fetches the stock firmware or any AMBE material: the toolchain bootstrap fetches only the compiler sources
 # (SOURCES_ONLY), the build (tools/build_current.py) uses no stock material, and tools/release.py refuses an image that
@@ -24,6 +26,10 @@ on:
       title:
         description: "Release title (default: NXDN-P25-DM32 <version>)"
         required: false
+      presets:
+        description: "Also build the preset and mode-combination images (not built with this branch's patches before)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -63,6 +69,9 @@ jobs:
           sh tools/bootstrap_newlib.sh
 
       # RadioFoundry at its pinned commit plus integration/current/base.patch (tools/build_current.py)
+      - name: Check the talkgroup list refresh rules
+        run: python3 tools/refresh_tglists.py --self-test
+
       - name: Check signal tools in release profiles
         run: python3 tools/test_signal_tools_defaults.py
 
@@ -72,46 +81,12 @@ jobs:
       - name: Build firmware
         run: python3 tools/build_current.py --jobs 4
 
-      - name: Build and package experimental P25 Phase 2
-        run: |
-          TREE=build/p25-phase2
-          python3 tools/build_current.py --tree "$TREE" --p25-phase2 --jobs 4
-          git -C "$TREE" fetch -q --depth=1 "$GITHUB_WORKSPACE" "$GITHUB_SHA"
-          cd "$TREE"
-          export MAKEFLAGS="CROSS=$GITHUB_WORKSPACE/toolchain/bin/csky-elf- RFOUNDRY_PRESET=custom CONFIG_P25=y CONFIG_P25_TRUNK=y CONFIG_DMR_REPLAY=n CONFIG_AIR_RAW=n CONFIG_NET_HTTP=n CONFIG_SFR=n CONFIG_DSTAR=y CONFIG_M17=y CONFIG_MDC1200=y CONFIG_MONITOR_SCAN=y CONFIG_CW=y CONFIG_SATELLITE_TLE=n"
-          python3 tools/release.py --board dm32 --version "${GITHUB_SHA:0:8}-p25p2" --git "$GITHUB_SHA"
-          python3 "$GITHUB_WORKSPACE/tools/package_p25_phase2.py" --source dist --out dist \
-            --board dm32 --git "$GITHUB_SHA"
-          (cd dist && sha256sum --check SHA256SUMS)
-
-      - name: Test P25 Phase 2 grants and receive timing
-        working-directory: build/p25-phase2/tests/host
-        run: |
-          make -j4 p25TrunkTest radioCoreTestP25T hrc7000AirTest phase2ReceiveGateTest
-          ./p25TrunkTest
-          ./radioCoreTestP25T
-          ./hrc7000AirTest
-          ./phase2ReceiveGateTest
-
-      - name: Test P25 Phase 2 factory transmit selection
-        run: |
-          TREE=build/p25-phase2
-          cc -std=c99 -Wall -Wextra -Werror -I"$TREE/boards/dm32" -I"$TREE/platform/hrc7000" \
-            tests/p25Phase2FactoryTxTest.c -o "$TREE/p25Phase2FactoryTxTest"
-          "$TREE/p25Phase2FactoryTxTest"
-
-      - name: Keep experimental P25 Phase 2 artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: p25-phase2-dm32
-          path: build/p25-phase2/dist/
-          if-no-files-found: error
-
+      # Without the MMDVM hotspot, as the release image: the hotspot goes first when flash is short (the owner's rule)
       - name: Build D-STAR with transmit EQ disabled
         run: |
           make -C build/current -j4 BOARD=dm32 CROSS="$GITHUB_WORKSPACE/toolchain/bin/csky-elf-" \
             BUILD=build/dm32-no-dstar-tx-eq CONFIG_DSTAR=y CONFIG_DSTAR_TX_EQ=n CONFIG_M17=y \
-            CONFIG_MDC1200=y CONFIG_NET_HTTP=n CONFIG_SFR=n all stack-check
+            CONFIG_MDC1200=y CONFIG_NET_HTTP=n CONFIG_SFR=n CONFIG_HOTSPOT=n CONFIG_UI_KAWAII=n all stack-check
 
       - name: Check digital voice and the MMDVM modem interface
         run: |
@@ -124,11 +99,16 @@ jobs:
             aesTest ysfTest ysfEngineTest radioCoreTestYsf
             cpsFastTest radioCoreTestP25T radioCoreTestP25Nxdn radioCoreTestAirInterop fd6818Test m17Test m17VoiceTest radioCoreTestM17 radioCoreTestDstar dstarTxEqTest dstarLateHeaderTest
             ambeVoiceRxTrimTest p25CodeplugTest satelliteStoreTest satelliteChannelsTest satelliteOrbitTest satelliteServiceTest
-            mmdvmTest codeplugEditTest codeplugEditTestDstar codeplugTagTest settingsTest uiFlowTest uiFlowTestReplay uiFlowTestDstar uiFlowTestNxdnScrambler"
-          make -C "$T" -j4 $tests
+            mmdvmTest codeplugEditTest codeplugEditTestDstar codeplugTagTest settingsTest uiFlowTest uiFlowTestReplay uiFlowTestDstar
+            uiFlowTestM17 netCfgTest ysfGpsTest p25TestNoGps p25TestNoAlias radioCoreTestP25 radioCoreTestP25NoGps radioCoreTestP25NoAlias uiFlowTestNxdnScrambler
+            radioKeysTest"
+          make -C "$T" -j4 $tests cpsSim rptListTest
           for t in $tests; do
             (cd "$T" && ./"$t")
           done
+          # The network loader against the simulated radio, and the P25 capture analyzer against its own test signal
+          (cd "$T" && python3 netWriteTest.py)
+          make -C tools/p25_sniff check
 
       - name: Check Factory Classic color layout
         run: make -C build/current/tests/host check-classic-ui
@@ -161,22 +141,25 @@ jobs:
             (cd "$T" && ./"$t")
           done
 
+      - name: Check the repeater list file and its importers
+        run: python3 tests/test_repeater_list.py
+
       - name: Decode digital TX with MMDVM
         run: python3 tools/test_mmdvm_interop.py
 
       - name: Check the D-STAR stream receiver
         run: |
           set -eu
-          cc -std=c11 -Wall -Wextra -Werror -Isrc/dstar -Ibuild/current/core \
-            src/dstar/dv_frame.c src/dstar/dv_stream.c src/dstar/ambe_wire.c \
+          cc -std=c11 -Wall -Wextra -Werror -Ibuild/current/core/dstar -Ibuild/current/core \
+            build/current/core/dstar/dv_frame.c build/current/core/dstar/dv_stream.c build/current/core/dstar/ambe_wire.c \
             build/current/core/dmr/ambe/ambeFec.c tests/test_dstar_stream.c -o "$RUNNER_TEMP/dstar-stream"
           "$RUNNER_TEMP/dstar-stream"
 
       - name: Check D-STAR GPS-A and NMEA reception
         run: |
           set -eu
-          cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc/dstar -Ibuild/current/core \
-            src/dstar/dv_data.c src/dstar/dv_frame.c \
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Ibuild/current/core/dstar -Ibuild/current/core \
+            build/current/core/dstar/dv_data.c build/current/core/dstar/dv_frame.c \
             build/current/core/aprs/aprs_fmt.c build/current/core/position/nmea.c \
             tests/test_dstar_data.c -o "$RUNNER_TEMP/dstar-data"
           "$RUNNER_TEMP/dstar-data"
@@ -185,8 +168,8 @@ jobs:
         run: |
           set -eu
           cc -std=c11 -O2 -Wall -Wextra -Werror -ffunction-sections -fdata-sections -Wl,--gc-sections \
-            -Isrc/dstar -Ibuild/current/core -Ibuild/current/hal \
-            src/dstar/dv_frame.c src/dstar/dv_stream.c src/dstar/dv_engine.c \
+            -Ibuild/current/core/dstar -Ibuild/current/core -Ibuild/current/hal \
+            build/current/core/dstar/dv_frame.c build/current/core/dstar/dv_stream.c build/current/core/dstar/dv_engine.c \
             build/current/core/air/air_softmodem.c tests/test_dstar_gmsk.c -o "$RUNNER_TEMP/dstar-gmsk"
           "$RUNNER_TEMP/dstar-gmsk"
 
@@ -210,6 +193,7 @@ jobs:
         id: package
         env:
           INPUT_VERSION: ${{ github.event.inputs.version }}
+          INPUT_PRESETS: ${{ github.event.inputs.presets }}
         run: |
           set -eu
           VERSION="${INPUT_VERSION:-$(date -u +%Y.%m.%d)-${GITHUB_SHA::8}}"
@@ -217,9 +201,10 @@ jobs:
           # The manifest's git and git_time are this repository's commit: release.py reads them from the tree's objects
           git -C "$TREE" fetch -q --depth=1 "$GITHUB_WORKSPACE" "$GITHUB_SHA"
           mkdir -p dist
-          # release.py asks make print-config for the manifest: pass the same optional features as build_current.py,
-          # including the TLE handler and the two digital modes omitted from the lean Satellite preset.
-          (cd "$TREE" && MAKEFLAGS="CROSS=$GITHUB_WORKSPACE/toolchain/bin/csky-elf- CONFIG_M17=y CONFIG_DSTAR=y CONFIG_MDC1200=y CONFIG_SATELLITE_TLE=y" \
+          # release.py asks make print-config for the manifest: pass the same optional features as build_current.py's
+          # default build (every mode and the Kawaii/Bubble UI, linked with LTO; no MMDVM hotspot, HTTP status page,
+          # single-frequency repeater or satellite TLE store), otherwise the manifest lists features the image does not have
+          (cd "$TREE" && MAKEFLAGS="CROSS=$GITHUB_WORKSPACE/toolchain/bin/csky-elf- LTO=1 CONFIG_M17=y CONFIG_MDC1200=y CONFIG_DSTAR=y CONFIG_HOTSPOT=n CONFIG_NET_HTTP=n CONFIG_SFR=n CONFIG_UI_KAWAII=y CONFIG_SATELLITE_TLE=n" \
             python3 tools/release.py --board dm32 --version "$VERSION" --git "$GITHUB_SHA" \
             --bin build/dm32/rfoundry_dm32.bin --out "$GITHUB_WORKSPACE/dist")
           python3 - "$GITHUB_WORKSPACE/dist/rfoundry-dm32-$VERSION.json" <<'PY'
@@ -230,7 +215,7 @@ jobs:
               manifest = json.load(f)
           enabled = set(manifest["features"].split(","))
           disabled = set(manifest["off"].split(","))
-          required = {"DMR", "P25", "NXDN", "YSF", "M17", "DSTAR", "MDC1200", "MONITOR_SCAN", "CW", "SATELLITE_TLE"}
+          required = {"DMR", "P25", "NXDN", "YSF", "M17", "DSTAR", "MDC1200", "MONITOR_SCAN", "CW", "UI_KAWAII", "UI_BUBBLES"}
           missing = (required - enabled) | (required & disabled)
           if missing:
               raise SystemExit(f"full release manifest missing features: {', '.join(sorted(missing))}")
@@ -238,8 +223,17 @@ jobs:
               raise SystemExit("release manifest unexpectedly enables AIR_RAW")
           if "BCAST_FM" not in enabled or "BCAST_FM" in disabled:
               raise SystemExit("release manifest is missing broadcast FM")
-          print("Full release manifest includes all tested digital voice modes")
+          if "DSTAR" not in enabled or not {"HOTSPOT", "NET_HTTP", "SFR", "SATELLITE_TLE"} <= disabled:
+              raise SystemExit("release manifest does not match the build: D-STAR on, hotspot, HTTP, SFR and satellite TLE off")
+          print("Manifest features verified: M17=y MDC1200=y DSTAR=y UI_KAWAII=y UI_BUBBLES=y NET_HTTP=n SFR=n HOTSPOT=n SATELLITE_TLE=n AIR_RAW=n BCAST_FM=y")
           PY
+          # The preset and mode-combination images: on main and its pull requests as before, by hand only when asked
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$INPUT_PRESETS" != true ]; then
+            ls -l dist
+            cat dist/SHA256SUMS
+            echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           for PRESET in multimode dmr-fm; do
             (
               cd "$TREE"
@@ -264,8 +258,40 @@ jobs:
           (cd dist && sha256sum -c SHA256SUMS)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
+      # The UI simulator as one web page, beside the image. It may not build where the runner's clang or wasi-libc
+      # differ from the ones it was written with: the release is then made without it
+      - name: Build the UI simulator page
+        continue-on-error: true
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
+        run: |
+          set -eu
+          sudo apt-get install -y --no-install-recommends lld wasi-libc
+          make -C build/current/tests/host uiSimAll
+          sh tools/ui_web/build.sh
+          cp tools/ui_web/out/index.html dist/ui-simulator.html
+          mkdir -p pages
+          cp tools/ui_web/out/index.html pages/index.html
+
+      # The same page on the repository's GitHub Pages site, from the default branch (the pages job below)
+      - name: Keep the UI simulator page for GitHub Pages
+        if: hashFiles('pages/index.html') != '' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages
+
       - name: Package the matching codeplug editor
         run: python3 tools/package_cps.py
+
+      # net_write.py (networks, lists, the repeater list) and the repeater list builder, runnable with Python alone:
+      # net_write.py exists only in the built tree. The script runs the bundle from the zip before it is kept
+      - name: Package the computer tools
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
+        run: |
+          set -eu
+          python3 tools/package_pctools.py --tree build/current --out dist/dm32-pc-tools.zip --version "$VERSION"
+          (cd dist && sha256sum dm32-pc-tools.zip >> SHA256SUMS && sha256sum -c SHA256SUMS)
 
       - name: Keep as artifact
         uses: actions/upload-artifact@v4
@@ -273,8 +299,9 @@ jobs:
           name: rfoundry-dm32-${{ steps.package.outputs.version }}
           path: dist/*
 
+      # From main, the latest release. From a manual run on any other branch, a pre-release marked experimental
       - name: Publish the release
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch' || (github.ref == 'refs/heads/main' && github.event_name != 'pull_request')
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.package.outputs.version }}
@@ -282,6 +309,27 @@ jobs:
         run: |
           set -eu
           TAG="v$VERSION"
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            {
+              echo "Experimental build of branch $GITHUB_REF_NAME at ${GITHUB_SHA::8}, for the Baofeng DM-32UV, without the AMBE codec."
+              echo "Not a stable release: features in it are untested on a radio unless the documents say otherwise."
+              echo
+              echo "Configuration: every digital mode and the Kawaii/Bubble UI on (linked with LTO); no MMDVM hotspot, HTTP status page, single-frequency repeater or satellite TLE store."
+              echo
+              git log -1 --format='%B' "$GITHUB_SHA"
+              echo
+              echo '```'
+              cat dist/SHA256SUMS
+              echo '```'
+            } > notes.md
+            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+            else
+              gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+                --title "${TITLE:-Experimental $GITHUB_REF_NAME $VERSION}" --notes-file notes.md
+            fi
+            exit 0
+          fi
           {
             git log -1 --format='%B' "$GITHUB_SHA"
             echo
@@ -314,12 +362,31 @@ jobs:
       # Optional: with a token that may run workflows in dm32-web-cps-flasher (secret FLASHER_TOKEN), the flasher
       # updates right away; without it, its Sync firmware workflow finds the release on its next scheduled check
       - name: Tell the web flasher
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        # The flasher of this repository's owner (donttellmeimcute's or jeffgus's fork); a manual run on another branch
+        # publishes a pre-release, which the jeffgus flasher installs too
+        if: (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.FLASHER_TOKEN }}
         run: |
           if [ -n "$GH_TOKEN" ]; then
-            gh workflow run sync-firmware.yml --repo donttellmeimcute/dm32-web-cps-flasher
+            gh workflow run sync-firmware.yml --repo "${{ github.repository_owner }}/dm32-web-cps-flasher"
           else
             echo "No FLASHER_TOKEN: the flasher picks the release up on its next scheduled check"
           fi
+
+  # The UI simulator on GitHub Pages (https://<owner>.github.io/<repository>/): only from the default branch, and only
+  # when the build made the page (Settings > Pages > Source: GitHub Actions)
+  pages:
+    needs: build
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Publish the UI simulator page
+        id: deploy
+        uses: actions/deploy-pages@v4

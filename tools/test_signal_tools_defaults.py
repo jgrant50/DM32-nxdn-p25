@@ -26,15 +26,14 @@ class SignalToolsDefaultsTest(unittest.TestCase):
         self.assertIn("LTO=1", defaults)
         self.assertNotIn("LTO=1", self.command("--variant", "dmr-fm"))
         self.assertIn("LTO=1", self.command("--lto"))
-        for name, flag in (("p25-gps", "P25_GPS"), ("p25-alias", "P25_ALIAS"),
-                           ("dstar-gps", "DSTAR_GPS"), ("ysf-gps", "YSF_GPS"),
-                           ("m17-gps", "M17_GPS"), ("networks", "DMR_NETWORKS"),
-                           ("repeaters", "REPEATER_LIST"), ("units", "UNITS")):
+        # This branch (jeffgus) builds the caller, networks, repeater and units overlays in: their --extension
+        # refuses, so the fork's overlay is never applied on top of the series; the battery saver stays opt-in
+        for name in ("p25-gps", "p25-alias", "dstar-gps", "ysf-gps", "m17-gps", "networks", "repeaters", "units"):
             with self.subTest(name=name):
-                cmd = self.command("--extension", name)
-                self.assertNotIn("CONFIG_" + flag + "=y", defaults)
-                self.assertIn("CONFIG_" + flag + "=y", cmd)
-                self.assertTrue({"CONFIG_M17=y", "CONFIG_DSTAR=y", "CONFIG_MONITOR_SCAN=y", "CONFIG_CW=y"} <= cmd)
+                with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                    self.command("--extension", name)
+        self.assertTrue({"CONFIG_M17=y", "CONFIG_DSTAR=y", "CONFIG_MONITOR_SCAN=y", "CONFIG_CW=y"}
+                        <= self.command("--extension", "saver"))
 
     def test_conflicting_overlays_are_not_silently_skipped(self):
         for args in (("--extension", "p25-alias", "--extension", "networks"),
@@ -48,11 +47,14 @@ class SignalToolsDefaultsTest(unittest.TestCase):
                 command = self.command("--variant", preset)
                 self.assertIn("CONFIG_MONITOR_SCAN=y", command)
                 self.assertIn("CONFIG_CW=y", command)
-                self.assertIn("CONFIG_SATELLITE_TLE=" + ("y" if preset == "full" else "n"), command)
+                # The fork's Full image has the satellite TLE store; this branch's full image has the Kawaii/Bubble
+                # UI instead (both do not fit beside the series)
+                self.assertIn("CONFIG_SATELLITE_TLE=n", command)
 
     def test_full_tle_keeps_voice_modes_and_the_dedicated_preset(self):
         full = self.command()
-        self.assertTrue({"CONFIG_SATELLITE_TLE=y", "CONFIG_M17=y", "CONFIG_DSTAR=y", "LTO=1"} <= full)
+        self.assertTrue({"CONFIG_SATELLITE_TLE=n", "CONFIG_M17=y", "CONFIG_DSTAR=y", "LTO=1", "CONFIG_UI_KAWAII=y",
+                         "CONFIG_HOTSPOT=n", "CONFIG_NET_HTTP=n", "CONFIG_SFR=n"} <= full)
         self.assertIn("CONFIG_SATELLITE_TLE=n", self.command("--p25-phase2"))
         self.assertIn("CONFIG_SATELLITE_TLE=n", self.command("--without", "satellite"))
         lean = self.command("--with", "satellite")

@@ -1,0 +1,2650 @@
+diff --git a/core/ui/lang/es.po b/core/ui/lang/es.po
+index 02df5f6..4c49a8d 100644
+--- a/core/ui/lang/es.po
++++ b/core/ui/lang/es.po
+@@ -525,7 +525,7 @@ msgstr "VOX: aún no en esta radio"
+ #: core/ui/ui_app.c core/ui/ui_net.c
+ msgctxt "NET_WHY_NOT_A_NETWORK"
+ msgid "This channel is not on a network"
+-msgstr ""
++msgstr "Este canal no está en una red"
+ 
+ #: core/ui/ui_app.c
+ msgctxt "QUICK_TOAST_BANDWIDTH_25_KHZ"
+@@ -595,7 +595,7 @@ msgstr "VOX on: habla para transmitir"
+ #: core/ui/ui_app.c
+ msgctxt "NET_WHY_SLOT_FIXED"
+ msgid "Slot fixed on this network"
+-msgstr ""
++msgstr "Ranura fija en esta red"
+ 
+ #: core/ui/ui_app.c
+ msgctxt "QUICK_TOAST_TIMESLOT_1"
+@@ -1930,32 +1930,32 @@ msgstr "Arr Ab página  Atrás"
+ #: core/ui/ui_m17.c core/ui/ui_net.c
+ msgctxt "M17_TOAST_STILL_SENDING"
+ msgid "Still sending"
+-msgstr ""
++msgstr "Aún enviando"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_WHY_M17_ONLY"
+ msgid "On an M17 channel only"
+-msgstr ""
++msgstr "Solo en un canal M17"
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c
+ msgctxt "M17_SAY_SENDING"
+ msgid "Sending..."
+-msgstr ""
++msgstr "Enviando..."
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_SAY_SENT"
+ msgid "Sent. The gateway answers by voice."
+-msgstr ""
++msgstr "Enviado. El gateway responde por voz."
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_CANT_SEND"
+ msgid "Can't send now: channel in use, or no transmit here"
+-msgstr ""
++msgstr "No se puede enviar: canal en uso o sin transmisión aquí"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_BODY_HELP"
+ msgid "Link, Info and Unlink transmit briefly."
+-msgstr ""
++msgstr "Enlazar, Info y Desenlazar transmiten brevemente."
+ 
+ #: core/ui/ui_m17.c core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_DEST"
+@@ -1965,42 +1965,42 @@ msgstr "Destino"
+ #: core/ui/ui_m17.c
+ msgctxt "M17_ROW_ALL"
+ msgid "Call everyone"
+-msgstr ""
++msgstr "Llamar a todos"
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c
+ msgctxt "M17_ROW_ECHO"
+ msgid "Echo test"
+-msgstr ""
++msgstr "Prueba de eco"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_ROW_LINK"
+ msgid "Link reflector"
+-msgstr ""
++msgstr "Enlazar reflector"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_ROW_INFO"
+ msgid "Gateway info"
+-msgstr ""
++msgstr "Info del gateway"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_ROW_UNLINK"
+ msgid "Unlink"
+-msgstr ""
++msgstr "Desenlazar"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_WHY_REFLECTOR_NAME"
+ msgid "Name and module: M17-USA A"
+-msgstr ""
++msgstr "Nombre y módulo: M17-USA A"
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c
+ msgctxt "M17_TOAST_ECHO"
+ msgid "PTT and talk: it plays back"
+-msgstr ""
++msgstr "PTT y habla: lo repite"
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "HINT_1_6_PICK_BACK"
+ msgid "1-6 pick  Back"
+-msgstr ""
++msgstr "1-6 elegir  Atrás"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "HUB_ROW_LAST_CALLER"
+@@ -2775,17 +2775,17 @@ msgstr "Modo"
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_NETWORK"
+ msgid "Network"
+-msgstr ""
++msgstr "Red"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_NET_PREFIX"
+ msgid "Hotspot prefix"
+-msgstr ""
++msgstr "Prefijo hotspot"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_NET_TG"
+ msgid "Default TG"
+-msgstr ""
++msgstr "TG inicial"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_RATE"
+@@ -2910,7 +2910,7 @@ msgstr "Ahorro batería"
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_DMR_PRIVACY"
+ msgid "Privacy"
+-msgstr ""
++msgstr "Privacidad"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_AES_KEY"
+@@ -2955,7 +2955,7 @@ msgstr "Tipo de datos"
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_VALUE_NET_CONTACT"
+ msgid "The contact"
+-msgstr ""
++msgstr "El contacto"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_VALUE_TRUNK_ALL"
+@@ -3070,7 +3070,7 @@ msgstr "Códigos DCS: dígitos 0-7"
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_TOAST_NET_TG_LONG"
+ msgid "Too long for the hotspot prefix"
+-msgstr ""
++msgstr "Demasiado largo para el prefijo"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_TOAST_NXDN_ID_MAX"
+@@ -3470,7 +3470,7 @@ msgstr "Hotspot"
+ #: core/ui/ui_menus.c
+ msgctxt "TITLE_BATTERY"
+ msgid "Battery"
+-msgstr ""
++msgstr "Batería"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "TITLE_ABOUT"
+@@ -3515,7 +3515,7 @@ msgstr "Repetidor (estilo ERDM)"
+ #: core/ui/ui_menus.c
+ msgctxt "TITLE_SUPPLY"
+ msgid "Supply"
+-msgstr ""
++msgstr "Fuente"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "POS_BODY_NO_GPS_OR_OFF"
+@@ -4330,7 +4330,7 @@ msgstr "Zonas/Can recibidos"
+ #: core/ui/ui_menus.c
+ msgctxt "TOOLS_ROW_ZONE_SCAN_SPEED"
+ msgid "Zone scan speed"
+-msgstr ""
++msgstr "Velocidad escaneo zona"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "SET_LABEL_RX_PAST_BANDS"
+@@ -4955,12 +4955,12 @@ msgstr "DG-ID abajo"
+ #: core/ui/ui_menus.c core/ui/ui_screens.c
+ msgctxt "QUICK_LABEL_LINK"
+ msgid "Link"
+-msgstr ""
++msgstr "Enlace"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "KEYFN_VALUE_TIMESLOT"
+ msgid "Timeslot"
+-msgstr ""
++msgstr "Ranura"
+ 
+ #: core/ui/ui_menus.c core/ui/ui_screens.c
+ msgctxt "TITLE_EMERGENCY"
+@@ -5020,7 +5020,7 @@ msgstr "Detener"
+ #: core/ui/ui_menus.c
+ msgctxt "SET_LABEL_EMPTY_CHANNEL_DWELL"
+ msgid "Empty-channel dwell"
+-msgstr ""
++msgstr "Espera en canal vacío"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "SET_LABEL_SCAN_RESUME_DELAY"
+@@ -5420,7 +5420,7 @@ msgstr "Posición fija"
+ #: core/ui/ui_menus.c
+ msgctxt "SET_LABEL_SEND_IN_DMR_CALLS"
+ msgid "Send in calls"
+-msgstr "Enviar en llam. DMR"
++msgstr "Enviar en llam."
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "SAVE_GPS_POSITION"
+@@ -5985,162 +5985,162 @@ msgstr "Codeplug anterior"
+ #: core/ui/ui_net.c
+ msgctxt "NET_WHY_NUMBER"
+ msgid "Not a number of this network"
+-msgstr ""
++msgstr "No es un número de esta red"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HOME_NOT_LINKED"
+ msgid "Not linked"
+-msgstr ""
++msgstr "Sin enlace"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HOME_NO_LINK_KNOWN"
+ msgid "No link asked"
+-msgstr ""
++msgstr "Ningún enlace pedido"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HOME_MARK_ELSEWHERE"
+ msgid " (asked elsewhere)"
+-msgstr ""
++msgstr " (pedido en otro)"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HOME_MARK_ASKED"
+ msgid " (asked)"
+-msgstr ""
++msgstr " (pedido)"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_TALKGROUP_SET"
+ msgid "Talkgroup set"
+-msgstr ""
++msgstr "Grupo elegido"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_ROW_SEARCH"
+ msgid "Search by name"
+-msgstr ""
++msgstr "Buscar por nombre"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_WHY_FAVORITES_FULL"
+ msgid "Favorites are full: 8"
+-msgstr ""
++msgstr "Favoritos llenos: 8"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_FAVORITE_REMOVED"
+ msgid "Removed from favorites"
+-msgstr ""
++msgstr "Quitado de favoritos"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_FAVORITE_ADDED"
+ msgid "Added to favorites"
+-msgstr ""
++msgstr "Añadido a favoritos"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_OK_USES_IT"
+ msgid ": OK uses it"
+-msgstr ""
++msgstr ": OK lo usa"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_TITLE_DIRECTORY"
+ msgid "Directory"
+-msgstr ""
++msgstr "Directorio"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HINT_DIRECTORY"
+ msgid "OK pick  0-9 number  Hold: fav"
+-msgstr ""
++msgstr "OK elegir  0-9 número  Mant.: fav"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_SEARCHING"
+ msgid "Searching..."
+-msgstr ""
++msgstr "Buscando..."
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_NONE_FOUND"
+ msgid "No name has that text."
+-msgstr ""
++msgstr "Ningún nombre tiene ese texto."
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_FIRST_FOUND"
+ msgid "The first 24. Type more to narrow it."
+-msgstr ""
++msgstr "Los primeros 24. Escribe más para acotar."
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TITLE_FOUND"
+ msgid "Found"
+-msgstr ""
++msgstr "Encontrados"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HINT_FOUND"
+ msgid "OK pick  Hold: favorite  Back"
+-msgstr ""
++msgstr "OK elegir  Mant.: favorito  Atrás"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_GATEWAY"
+ msgid "Gateway: "
+-msgstr ""
++msgstr "Pasarela: "
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_SAY_SENT"
+ msgid "Sent. The node answers by voice."
+-msgstr ""
++msgstr "Enviado. El nodo responde por voz."
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_DIALED"
+ msgid "The radio calls the node itself. PTT only talks."
+-msgstr ""
++msgstr "La radio llama al nodo por sí sola. PTT solo habla."
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_DIRECT"
+ msgid "Pick a talkgroup, then PTT."
+-msgstr ""
++msgstr "Elige un grupo y pulsa PTT."
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_ROW_STATUS"
+ msgid "Status"
+-msgstr ""
++msgstr "Estado"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_ROW_DIAL"
+ msgid "Dial a number"
+-msgstr ""
++msgstr "Marcar un número"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_ROW_DISCONNECT"
+ msgid "Disconnect"
+-msgstr ""
++msgstr "Desconectar"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_ROW_KEEP"
+ msgid "Keep talkgroup"
+-msgstr ""
++msgstr "Mantener grupo"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_ROW_LINK_BY_NAME"
+ msgid "Link by name"
+-msgstr ""
++msgstr "Enlazar por nombre"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_WHY_MODULE"
+ msgid "Reflector and module: REF001 C"
+-msgstr ""
++msgstr "Reflector y módulo: REF001 C"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_TYPE_NUMBER"
+ msgid "Type the number, then OK"
+-msgstr ""
++msgstr "Escribe el número y pulsa OK"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_KEEP_ON"
+ msgid "Talkgroup kept between repeaters"
+-msgstr ""
++msgstr "El grupo se mantiene entre repetidores"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_KEEP_OFF"
+ msgid "Each repeater's default"
+-msgstr ""
++msgstr "El predeterminado de cada repetidor"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_TITLE_LINK"
+ msgid "Link"
+-msgstr ""
++msgstr "Enlace"
+ 
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_FOUR_HINT"
+@@ -6830,12 +6830,12 @@ msgstr "MON: monitor digital"
+ #: core/ui/ui_screens.c
+ msgctxt "CALL_WHY_OTHER_DGID"
+ msgid "Other DG-ID: not played"
+-msgstr ""
++msgstr "Otro DG-ID: no se oye"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "CALL_WHY_OTHER_CAN"
+ msgid "Other CAN: not played"
+-msgstr ""
++msgstr "Otro CAN: no se oye"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "HOME_AM_UNAVAILABLE"
+@@ -7190,12 +7190,12 @@ msgstr "{Frec TX|FrecTX}"
+ #: core/ui/ui_screens.c
+ msgctxt "QUICK_LABEL_CODE"
+ msgid "Code"
+-msgstr ""
++msgstr "Código"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "QUICK_LABEL_DEST"
+ msgid "{Destination|Dest}"
+-msgstr ""
++msgstr "{Destino|Dest}"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "QUICK_LABEL_TRUNK"
+@@ -7235,7 +7235,7 @@ msgstr "6.25k"
+ #: core/ui/ui_screens.c core/ui/ui_wiresx.c
+ msgctxt "QUICK_VALUE_NODE"
+ msgid "Node"
+-msgstr ""
++msgstr "Nodo"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "QUICK_VALUE_ALL"
+@@ -7390,129 +7390,129 @@ msgstr "La oferta ya no existe"
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_TOAST_STILL_ASKING"
+ msgid "Still asking the node"
+-msgstr ""
++msgstr "Esperando al nodo"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_WHY_YSF_ONLY"
+ msgid "Wires-X: on a YSF channel only"
+-msgstr ""
++msgstr "Wires-X: solo en un canal YSF"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_CONNECTING"
+ msgid "Connecting..."
+-msgstr ""
++msgstr "Conectando..."
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_DISCONNECTING"
+ msgid "Disconnecting..."
+-msgstr ""
++msgstr "Desconectando..."
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_ASKING"
+ msgid "Asking the node..."
+-msgstr ""
++msgstr "Preguntando al nodo..."
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_NO_ANSWER_TEXT"
+ msgid "No answer from the node"
+-msgstr ""
++msgstr "El nodo no responde"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_NO_ROOM_FOUND"
+ msgid "No room found"
+-msgstr ""
++msgstr "Ninguna sala encontrada"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_NODE_REFUSED_TEXT"
+ msgid "The node couldn't connect"
+-msgstr ""
++msgstr "El nodo no pudo conectar"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_BODY_NOT_ASKED"
+ msgid "Status asks the node. Each row transmits briefly."
+-msgstr ""
++msgstr "Estado pregunta al nodo. Cada fila transmite un momento."
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_STATE_BUSY"
+ msgid "busy"
+-msgstr ""
++msgstr "ocupado"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_STATE_NOT_CONNECTED"
+ msgid "not connected"
+-msgstr ""
++msgstr "sin conexión"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_WHY_ID_FIVE"
+ msgid "A room ID has 5 digits"
+-msgstr ""
++msgstr "El ID de sala tiene 5 cifras"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_ALL_ROOMS"
+ msgid "All rooms"
+-msgstr ""
++msgstr "Todas las salas"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_ROOM"
+ msgid "Room "
+-msgstr ""
++msgstr "Sala "
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_WHO"
+ msgid "Who is there"
+-msgstr ""
++msgstr "Quién está"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_TOAST_FAVORITE_REMOVED"
+ msgid "Removed from favorites"
+-msgstr ""
++msgstr "Quitada de favoritas"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_BODY_NO_FAVORITES"
+ msgid "No rooms kept yet. Hold OK on a room in a list."
+-msgstr ""
++msgstr "Aún no hay salas guardadas. Mantén OK sobre una sala de una lista."
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_HINT_DIRECTORY"
+ msgid "OK connect  Hold: remove"
+-msgstr ""
++msgstr "OK conectar  Mant.: quitar"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_BODY_NO_ROOMS"
+ msgid "The node has no rooms"
+-msgstr ""
++msgstr "El nodo no tiene salas"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_BODY_PARTIAL"
+ msgid "Part of the list was lost"
+-msgstr ""
++msgstr "Se perdió parte de la lista"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_PREVIOUS_PAGE"
+ msgid "Previous page"
+-msgstr ""
++msgstr "Página anterior"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_NEXT_PAGE"
+ msgid "Next page"
+-msgstr ""
++msgstr "Página siguiente"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_WHY_FAVORITES_FULL"
+ msgid "Favorites are full"
+-msgstr ""
++msgstr "Favoritas llenas"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_TOAST_FAVORITE_ADDED"
+ msgid "Added to favorites"
+-msgstr ""
++msgstr "Añadida a favoritas"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_ROOMS"
+ msgid "Rooms"
+-msgstr ""
++msgstr "Salas"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_HINT_ROOMS"
+ msgid "OK connect  Hold: fav"
+-msgstr ""
++msgstr "OK conectar  Mant.: fav"
+diff --git a/core/ui/lang/fr.po b/core/ui/lang/fr.po
+index 28dd645..630d893 100644
+--- a/core/ui/lang/fr.po
++++ b/core/ui/lang/fr.po
+@@ -525,7 +525,7 @@ msgstr "VOX : non disponible"
+ #: core/ui/ui_app.c core/ui/ui_net.c
+ msgctxt "NET_WHY_NOT_A_NETWORK"
+ msgid "This channel is not on a network"
+-msgstr ""
++msgstr "Ce canal n'est pas sur un réseau"
+ 
+ #: core/ui/ui_app.c
+ msgctxt "QUICK_TOAST_BANDWIDTH_25_KHZ"
+@@ -595,7 +595,7 @@ msgstr "VOX on: parler p/ TX"
+ #: core/ui/ui_app.c
+ msgctxt "NET_WHY_SLOT_FIXED"
+ msgid "Slot fixed on this network"
+-msgstr ""
++msgstr "Intervalle fixe sur ce réseau"
+ 
+ #: core/ui/ui_app.c
+ msgctxt "QUICK_TOAST_TIMESLOT_1"
+@@ -1930,32 +1930,32 @@ msgstr "Haut/Bas page  Ret."
+ #: core/ui/ui_m17.c core/ui/ui_net.c
+ msgctxt "M17_TOAST_STILL_SENDING"
+ msgid "Still sending"
+-msgstr ""
++msgstr "Envoi en cours"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_WHY_M17_ONLY"
+ msgid "On an M17 channel only"
+-msgstr ""
++msgstr "Sur un canal M17 seulement"
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c
+ msgctxt "M17_SAY_SENDING"
+ msgid "Sending..."
+-msgstr ""
++msgstr "Envoi..."
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_SAY_SENT"
+ msgid "Sent. The gateway answers by voice."
+-msgstr ""
++msgstr "Envoyé. La passerelle répond par la voix."
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_CANT_SEND"
+ msgid "Can't send now: channel in use, or no transmit here"
+-msgstr ""
++msgstr "Envoi impossible : canal occupé ou pas d'émission ici"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_BODY_HELP"
+ msgid "Link, Info and Unlink transmit briefly."
+-msgstr ""
++msgstr "Lier, Info et Délier émettent brièvement."
+ 
+ #: core/ui/ui_m17.c core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_DEST"
+@@ -1965,42 +1965,42 @@ msgstr "Destination"
+ #: core/ui/ui_m17.c
+ msgctxt "M17_ROW_ALL"
+ msgid "Call everyone"
+-msgstr ""
++msgstr "Appeler tous"
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c
+ msgctxt "M17_ROW_ECHO"
+ msgid "Echo test"
+-msgstr ""
++msgstr "Test d'écho"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_ROW_LINK"
+ msgid "Link reflector"
+-msgstr ""
++msgstr "Lier un réflecteur"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_ROW_INFO"
+ msgid "Gateway info"
+-msgstr ""
++msgstr "Info passerelle"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_ROW_UNLINK"
+ msgid "Unlink"
+-msgstr ""
++msgstr "Délier"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_WHY_REFLECTOR_NAME"
+ msgid "Name and module: M17-USA A"
+-msgstr ""
++msgstr "Nom et module : M17-USA A"
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c
+ msgctxt "M17_TOAST_ECHO"
+ msgid "PTT and talk: it plays back"
+-msgstr ""
++msgstr "PTT et parlez : il le rejoue"
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "HINT_1_6_PICK_BACK"
+ msgid "1-6 pick  Back"
+-msgstr ""
++msgstr "1-6 choix  Retour"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "HUB_ROW_LAST_CALLER"
+@@ -2620,7 +2620,7 @@ msgstr ""
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_DMR_KEY"
+ msgid "Key ID"
+-msgstr ""
++msgstr "ID de clé"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHMAP_TEXT_NUMBER"
+@@ -2775,17 +2775,17 @@ msgstr "Mode"
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_NETWORK"
+ msgid "Network"
+-msgstr ""
++msgstr "Réseau"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_NET_PREFIX"
+ msgid "Hotspot prefix"
+-msgstr ""
++msgstr "Préfixe hotspot"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_NET_TG"
+ msgid "Default TG"
+-msgstr ""
++msgstr "TG par défaut"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_RATE"
+@@ -2910,12 +2910,12 @@ msgstr "Écono. batterie"
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_DMR_PRIVACY"
+ msgid "Privacy"
+-msgstr ""
++msgstr "Confidentialité"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_AES_KEY"
+ msgid "AES-256 key"
+-msgstr ""
++msgstr "Clé AES-256"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_NXDN_SCRAMBLER"
+@@ -2955,7 +2955,7 @@ msgstr "Type de données"
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_VALUE_NET_CONTACT"
+ msgid "The contact"
+-msgstr ""
++msgstr "Le contact"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_VALUE_TRUNK_ALL"
+@@ -3070,7 +3070,7 @@ msgstr "Codes DCS: 0 à 7"
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_TOAST_NET_TG_LONG"
+ msgid "Too long for the hotspot prefix"
+-msgstr ""
++msgstr "Trop long pour le préfixe"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_TOAST_NXDN_ID_MAX"
+@@ -3470,7 +3470,7 @@ msgstr "Point d'accès"
+ #: core/ui/ui_menus.c
+ msgctxt "TITLE_BATTERY"
+ msgid "Battery"
+-msgstr ""
++msgstr "Batterie"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "TITLE_ABOUT"
+@@ -3515,7 +3515,7 @@ msgstr "Répéteur (ERDM)"
+ #: core/ui/ui_menus.c
+ msgctxt "TITLE_SUPPLY"
+ msgid "Supply"
+-msgstr ""
++msgstr "Alimentation"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "POS_BODY_NO_GPS_OR_OFF"
+@@ -4330,7 +4330,7 @@ msgstr "Zones/Canaux reçus"
+ #: core/ui/ui_menus.c
+ msgctxt "TOOLS_ROW_ZONE_SCAN_SPEED"
+ msgid "Zone scan speed"
+-msgstr ""
++msgstr "Vitesse balayage zone"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "SET_LABEL_RX_PAST_BANDS"
+@@ -4955,12 +4955,12 @@ msgstr "DG-ID précédent"
+ #: core/ui/ui_menus.c core/ui/ui_screens.c
+ msgctxt "QUICK_LABEL_LINK"
+ msgid "Link"
+-msgstr ""
++msgstr "Lien"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "KEYFN_VALUE_TIMESLOT"
+ msgid "Timeslot"
+-msgstr ""
++msgstr "Intervalle"
+ 
+ #: core/ui/ui_menus.c core/ui/ui_screens.c
+ msgctxt "TITLE_EMERGENCY"
+@@ -5020,7 +5020,7 @@ msgstr "Arrêt"
+ #: core/ui/ui_menus.c
+ msgctxt "SET_LABEL_EMPTY_CHANNEL_DWELL"
+ msgid "Empty-channel dwell"
+-msgstr ""
++msgstr "Attente canal vide"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "SET_LABEL_SCAN_RESUME_DELAY"
+@@ -5420,7 +5420,7 @@ msgstr "Position fixe"
+ #: core/ui/ui_menus.c
+ msgctxt "SET_LABEL_SEND_IN_DMR_CALLS"
+ msgid "Send in calls"
+-msgstr "Pos. dans appels DMR"
++msgstr "Pos. dans appels"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "SAVE_GPS_POSITION"
+@@ -5535,12 +5535,12 @@ msgstr "Retirer le PIN de démarrage"
+ #: core/ui/ui_menus.c
+ msgctxt "PIN_READ_SET"
+ msgid "Set or change CPS read PIN"
+-msgstr ""
++msgstr "Définir le PIN de lecture CPS"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "PIN_READ_REMOVE"
+ msgid "Remove CPS read PIN"
+-msgstr ""
++msgstr "Retirer le PIN de lecture CPS"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "PIN_MENU_CPS_SETUP"
+@@ -5985,167 +5985,167 @@ msgstr "Ancien codeplug"
+ #: core/ui/ui_net.c
+ msgctxt "NET_WHY_NUMBER"
+ msgid "Not a number of this network"
+-msgstr ""
++msgstr "Pas un numéro de ce réseau"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HOME_NOT_LINKED"
+ msgid "Not linked"
+-msgstr ""
++msgstr "Non relié"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HOME_NO_LINK_KNOWN"
+ msgid "No link asked"
+-msgstr ""
++msgstr "Aucun lien demandé"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HOME_MARK_ELSEWHERE"
+ msgid " (asked elsewhere)"
+-msgstr ""
++msgstr " (demandé ailleurs)"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HOME_MARK_ASKED"
+ msgid " (asked)"
+-msgstr ""
++msgstr " (demandé)"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_TALKGROUP_SET"
+ msgid "Talkgroup set"
+-msgstr ""
++msgstr "Groupe choisi"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_ROW_SEARCH"
+ msgid "Search by name"
+-msgstr ""
++msgstr "Chercher par nom"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_WHY_FAVORITES_FULL"
+ msgid "Favorites are full: 8"
+-msgstr ""
++msgstr "Favoris pleins : 8"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_FAVORITE_REMOVED"
+ msgid "Removed from favorites"
+-msgstr ""
++msgstr "Retiré des favoris"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_FAVORITE_ADDED"
+ msgid "Added to favorites"
+-msgstr ""
++msgstr "Ajouté aux favoris"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_OK_USES_IT"
+ msgid ": OK uses it"
+-msgstr ""
++msgstr ": OK l'utilise"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_TITLE_DIRECTORY"
+ msgid "Directory"
+-msgstr ""
++msgstr "Annuaire"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HINT_DIRECTORY"
+ msgid "OK pick  0-9 number  Hold: fav"
+-msgstr ""
++msgstr "OK choisir  0-9 numéro  Long : fav"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_SEARCHING"
+ msgid "Searching..."
+-msgstr ""
++msgstr "Recherche..."
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_NONE_FOUND"
+ msgid "No name has that text."
+-msgstr ""
++msgstr "Aucun nom ne contient ce texte."
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_FIRST_FOUND"
+ msgid "The first 24. Type more to narrow it."
+-msgstr ""
++msgstr "Les 24 premiers. Tapez plus pour affiner."
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TITLE_FOUND"
+ msgid "Found"
+-msgstr ""
++msgstr "Trouvés"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HINT_FOUND"
+ msgid "OK pick  Hold: favorite  Back"
+-msgstr ""
++msgstr "OK choisir  Long : favori  Retour"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_GATEWAY"
+ msgid "Gateway: "
+-msgstr ""
++msgstr "Passerelle : "
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_SAY_SENT"
+ msgid "Sent. The node answers by voice."
+-msgstr ""
++msgstr "Envoyé. Le noeud répond par la voix."
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_DIALED"
+ msgid "The radio calls the node itself. PTT only talks."
+-msgstr ""
++msgstr "La radio appelle le noeud elle-même. PTT ne fait que parler."
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_DIRECT"
+ msgid "Pick a talkgroup, then PTT."
+-msgstr ""
++msgstr "Choisissez un groupe, puis PTT."
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_ROW_STATUS"
+ msgid "Status"
+-msgstr ""
++msgstr "État"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_ROW_DIAL"
+ msgid "Dial a number"
+-msgstr ""
++msgstr "Composer un numéro"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_ROW_DISCONNECT"
+ msgid "Disconnect"
+-msgstr ""
++msgstr "Déconnecter"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_ROW_KEEP"
+ msgid "Keep talkgroup"
+-msgstr ""
++msgstr "Garder le groupe"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_ROW_LINK_BY_NAME"
+ msgid "Link by name"
+-msgstr ""
++msgstr "Lier par nom"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_WHY_MODULE"
+ msgid "Reflector and module: REF001 C"
+-msgstr ""
++msgstr "Réflecteur et module : REF001 C"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_TYPE_NUMBER"
+ msgid "Type the number, then OK"
+-msgstr ""
++msgstr "Tapez le numéro, puis OK"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_KEEP_ON"
+ msgid "Talkgroup kept between repeaters"
+-msgstr ""
++msgstr "Groupe gardé entre relais"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_KEEP_OFF"
+ msgid "Each repeater's default"
+-msgstr ""
++msgstr "Celui par défaut de chaque relais"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_TITLE_LINK"
+ msgid "Link"
+-msgstr ""
++msgstr "Lien"
+ 
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_FOUR_HINT"
+ msgid "4 digits then OK"
+-msgstr ""
++msgstr "4 chiffres puis OK"
+ 
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_DIGIT_HINT"
+@@ -6175,7 +6175,7 @@ msgstr "PIN indisponible"
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_READ_OFF"
+ msgid "CPS read PIN is off"
+-msgstr ""
++msgstr "PIN de lecture CPS désactivé"
+ 
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_NOT_SET"
+@@ -6190,7 +6190,7 @@ msgstr "Verrou CPS désactivé"
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_NEW_READ"
+ msgid "New CPS read PIN"
+-msgstr ""
++msgstr "Nouveau PIN de lecture CPS"
+ 
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_ENTER_NEW"
+@@ -6205,7 +6205,7 @@ msgstr "Répéter le nouveau PIN"
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_READ_CURRENT"
+ msgid "Current CPS read PIN"
+-msgstr ""
++msgstr "PIN de lecture CPS actuel"
+ 
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_CPS_RELOCK"
+@@ -6250,7 +6250,7 @@ msgstr "Les PIN diffèrent"
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_READ_ON"
+ msgid "CPS read PIN is on"
+-msgstr ""
++msgstr "PIN de lecture CPS activé"
+ 
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_SET"
+@@ -6830,12 +6830,12 @@ msgstr "MON: moniteur num."
+ #: core/ui/ui_screens.c
+ msgctxt "CALL_WHY_OTHER_DGID"
+ msgid "Other DG-ID: not played"
+-msgstr ""
++msgstr "Autre DG-ID : non joué"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "CALL_WHY_OTHER_CAN"
+ msgid "Other CAN: not played"
+-msgstr ""
++msgstr "Autre CAN : non joué"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "HOME_AM_UNAVAILABLE"
+@@ -7190,12 +7190,12 @@ msgstr "{Fréq TX|FréqTX}"
+ #: core/ui/ui_screens.c
+ msgctxt "QUICK_LABEL_CODE"
+ msgid "Code"
+-msgstr ""
++msgstr "Code"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "QUICK_LABEL_DEST"
+ msgid "{Destination|Dest}"
+-msgstr ""
++msgstr "{Destination|Dest}"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "QUICK_LABEL_TRUNK"
+@@ -7235,7 +7235,7 @@ msgstr "6.25k"
+ #: core/ui/ui_screens.c core/ui/ui_wiresx.c
+ msgctxt "QUICK_VALUE_NODE"
+ msgid "Node"
+-msgstr ""
++msgstr "Noeud"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "QUICK_VALUE_ALL"
+@@ -7390,129 +7390,129 @@ msgstr "L'offre a expiré"
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_TOAST_STILL_ASKING"
+ msgid "Still asking the node"
+-msgstr ""
++msgstr "Le noeud répond encore"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_WHY_YSF_ONLY"
+ msgid "Wires-X: on a YSF channel only"
+-msgstr ""
++msgstr "Wires-X : canal YSF seulement"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_CONNECTING"
+ msgid "Connecting..."
+-msgstr ""
++msgstr "Connexion..."
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_DISCONNECTING"
+ msgid "Disconnecting..."
+-msgstr ""
++msgstr "Déconnexion..."
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_ASKING"
+ msgid "Asking the node..."
+-msgstr ""
++msgstr "Interrogation du noeud..."
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_NO_ANSWER_TEXT"
+ msgid "No answer from the node"
+-msgstr ""
++msgstr "Pas de réponse du noeud"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_NO_ROOM_FOUND"
+ msgid "No room found"
+-msgstr ""
++msgstr "Aucun salon trouvé"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_NODE_REFUSED_TEXT"
+ msgid "The node couldn't connect"
+-msgstr ""
++msgstr "Le noeud n'a pas pu se connecter"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_BODY_NOT_ASKED"
+ msgid "Status asks the node. Each row transmits briefly."
+-msgstr ""
++msgstr "État interroge le noeud. Chaque ligne émet brièvement."
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_STATE_BUSY"
+ msgid "busy"
+-msgstr ""
++msgstr "occupé"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_STATE_NOT_CONNECTED"
+ msgid "not connected"
+-msgstr ""
++msgstr "non connecté"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_WHY_ID_FIVE"
+ msgid "A room ID has 5 digits"
+-msgstr ""
++msgstr "Un ID de salon a 5 chiffres"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_ALL_ROOMS"
+ msgid "All rooms"
+-msgstr ""
++msgstr "Tous les salons"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_ROOM"
+ msgid "Room "
+-msgstr ""
++msgstr "Salon "
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_WHO"
+ msgid "Who is there"
+-msgstr ""
++msgstr "Qui est là"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_TOAST_FAVORITE_REMOVED"
+ msgid "Removed from favorites"
+-msgstr ""
++msgstr "Retiré des favoris"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_BODY_NO_FAVORITES"
+ msgid "No rooms kept yet. Hold OK on a room in a list."
+-msgstr ""
++msgstr "Aucun salon gardé. Appui long sur OK sur un salon d'une liste."
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_HINT_DIRECTORY"
+ msgid "OK connect  Hold: remove"
+-msgstr ""
++msgstr "OK connecter  Long : retirer"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_BODY_NO_ROOMS"
+ msgid "The node has no rooms"
+-msgstr ""
++msgstr "Le noeud n'a aucun salon"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_BODY_PARTIAL"
+ msgid "Part of the list was lost"
+-msgstr ""
++msgstr "Une partie de la liste est perdue"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_PREVIOUS_PAGE"
+ msgid "Previous page"
+-msgstr ""
++msgstr "Page précédente"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_NEXT_PAGE"
+ msgid "Next page"
+-msgstr ""
++msgstr "Page suivante"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_WHY_FAVORITES_FULL"
+ msgid "Favorites are full"
+-msgstr ""
++msgstr "Favoris pleins"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_TOAST_FAVORITE_ADDED"
+ msgid "Added to favorites"
+-msgstr ""
++msgstr "Ajouté aux favoris"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_ROOMS"
+ msgid "Rooms"
+-msgstr ""
++msgstr "Salons"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_HINT_ROOMS"
+ msgid "OK connect  Hold: fav"
+-msgstr ""
++msgstr "OK connecter  Long : fav"
+diff --git a/core/ui/lang/it.po b/core/ui/lang/it.po
+index 025ae76..2d1a59d 100644
+--- a/core/ui/lang/it.po
++++ b/core/ui/lang/it.po
+@@ -525,7 +525,7 @@ msgstr "VOX: non ancora su questa radio"
+ #: core/ui/ui_app.c core/ui/ui_net.c
+ msgctxt "NET_WHY_NOT_A_NETWORK"
+ msgid "This channel is not on a network"
+-msgstr ""
++msgstr "Questo canale non è su una rete"
+ 
+ #: core/ui/ui_app.c
+ msgctxt "QUICK_TOAST_BANDWIDTH_25_KHZ"
+@@ -595,7 +595,7 @@ msgstr "VOX on: parla per trasmettere"
+ #: core/ui/ui_app.c
+ msgctxt "NET_WHY_SLOT_FIXED"
+ msgid "Slot fixed on this network"
+-msgstr ""
++msgstr "Slot fisso su questa rete"
+ 
+ #: core/ui/ui_app.c
+ msgctxt "QUICK_TOAST_TIMESLOT_1"
+@@ -1930,32 +1930,32 @@ msgstr "Su Giù pagina  Indietro"
+ #: core/ui/ui_m17.c core/ui/ui_net.c
+ msgctxt "M17_TOAST_STILL_SENDING"
+ msgid "Still sending"
+-msgstr ""
++msgstr "Invio in corso"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_WHY_M17_ONLY"
+ msgid "On an M17 channel only"
+-msgstr ""
++msgstr "Solo su un canale M17"
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c
+ msgctxt "M17_SAY_SENDING"
+ msgid "Sending..."
+-msgstr ""
++msgstr "Invio..."
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_SAY_SENT"
+ msgid "Sent. The gateway answers by voice."
+-msgstr ""
++msgstr "Inviato. Il gateway risponde a voce."
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_CANT_SEND"
+ msgid "Can't send now: channel in use, or no transmit here"
+-msgstr ""
++msgstr "Impossibile inviare: canale in uso o trasmissione non ammessa"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_BODY_HELP"
+ msgid "Link, Info and Unlink transmit briefly."
+-msgstr ""
++msgstr "Collega, Info e Scollega trasmettono brevemente."
+ 
+ #: core/ui/ui_m17.c core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_DEST"
+@@ -1965,42 +1965,42 @@ msgstr "Destinazione"
+ #: core/ui/ui_m17.c
+ msgctxt "M17_ROW_ALL"
+ msgid "Call everyone"
+-msgstr ""
++msgstr "Chiama tutti"
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c
+ msgctxt "M17_ROW_ECHO"
+ msgid "Echo test"
+-msgstr ""
++msgstr "Prova eco"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_ROW_LINK"
+ msgid "Link reflector"
+-msgstr ""
++msgstr "Collega riflettore"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_ROW_INFO"
+ msgid "Gateway info"
+-msgstr ""
++msgstr "Info gateway"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_ROW_UNLINK"
+ msgid "Unlink"
+-msgstr ""
++msgstr "Scollega"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_WHY_REFLECTOR_NAME"
+ msgid "Name and module: M17-USA A"
+-msgstr ""
++msgstr "Nome e modulo: M17-USA A"
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c
+ msgctxt "M17_TOAST_ECHO"
+ msgid "PTT and talk: it plays back"
+-msgstr ""
++msgstr "PTT e parla: lo ripete"
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "HINT_1_6_PICK_BACK"
+ msgid "1-6 pick  Back"
+-msgstr ""
++msgstr "1-6 scegli  Indietro"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "HUB_ROW_LAST_CALLER"
+@@ -2620,7 +2620,7 @@ msgstr ""
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_DMR_KEY"
+ msgid "Key ID"
+-msgstr ""
++msgstr "ID chiave"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHMAP_TEXT_NUMBER"
+@@ -2775,17 +2775,17 @@ msgstr "Modo"
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_NETWORK"
+ msgid "Network"
+-msgstr ""
++msgstr "Rete"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_NET_PREFIX"
+ msgid "Hotspot prefix"
+-msgstr ""
++msgstr "Prefisso hotspot"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_NET_TG"
+ msgid "Default TG"
+-msgstr ""
++msgstr "TG predefinito"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_RATE"
+@@ -2910,12 +2910,12 @@ msgstr "Risparmio batt."
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_DMR_PRIVACY"
+ msgid "Privacy"
+-msgstr ""
++msgstr "Privacy"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_AES_KEY"
+ msgid "AES-256 key"
+-msgstr ""
++msgstr "Chiave AES-256"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_NXDN_SCRAMBLER"
+@@ -2955,7 +2955,7 @@ msgstr "Tipo di dati"
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_VALUE_NET_CONTACT"
+ msgid "The contact"
+-msgstr ""
++msgstr "Il contatto"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_VALUE_TRUNK_ALL"
+@@ -3070,7 +3070,7 @@ msgstr "Codici DCS: cifre 0-7"
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_TOAST_NET_TG_LONG"
+ msgid "Too long for the hotspot prefix"
+-msgstr ""
++msgstr "Troppo lungo per il prefisso"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_TOAST_NXDN_ID_MAX"
+@@ -3470,7 +3470,7 @@ msgstr "Hotspot"
+ #: core/ui/ui_menus.c
+ msgctxt "TITLE_BATTERY"
+ msgid "Battery"
+-msgstr ""
++msgstr "Batteria"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "TITLE_ABOUT"
+@@ -3515,7 +3515,7 @@ msgstr "Ripetitore (stile ERDM)"
+ #: core/ui/ui_menus.c
+ msgctxt "TITLE_SUPPLY"
+ msgid "Supply"
+-msgstr ""
++msgstr "Alimentaz."
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "POS_BODY_NO_GPS_OR_OFF"
+@@ -4330,7 +4330,7 @@ msgstr "Zone/Can. ricevuti"
+ #: core/ui/ui_menus.c
+ msgctxt "TOOLS_ROW_ZONE_SCAN_SPEED"
+ msgid "Zone scan speed"
+-msgstr ""
++msgstr "Velocità scansione zona"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "SET_LABEL_RX_PAST_BANDS"
+@@ -4955,12 +4955,12 @@ msgstr "DG-ID giù"
+ #: core/ui/ui_menus.c core/ui/ui_screens.c
+ msgctxt "QUICK_LABEL_LINK"
+ msgid "Link"
+-msgstr ""
++msgstr "Link"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "KEYFN_VALUE_TIMESLOT"
+ msgid "Timeslot"
+-msgstr ""
++msgstr "Slot"
+ 
+ #: core/ui/ui_menus.c core/ui/ui_screens.c
+ msgctxt "TITLE_EMERGENCY"
+@@ -5020,7 +5020,7 @@ msgstr "Arresta"
+ #: core/ui/ui_menus.c
+ msgctxt "SET_LABEL_EMPTY_CHANNEL_DWELL"
+ msgid "Empty-channel dwell"
+-msgstr ""
++msgstr "Attesa canale vuoto"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "SET_LABEL_SCAN_RESUME_DELAY"
+@@ -5420,7 +5420,7 @@ msgstr "Posizione fissa"
+ #: core/ui/ui_menus.c
+ msgctxt "SET_LABEL_SEND_IN_DMR_CALLS"
+ msgid "Send in calls"
+-msgstr "Invia in chiam. DMR"
++msgstr "Invia in chiamate"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "SAVE_GPS_POSITION"
+@@ -5535,12 +5535,12 @@ msgstr "Rimuovi il PIN di avvio"
+ #: core/ui/ui_menus.c
+ msgctxt "PIN_READ_SET"
+ msgid "Set or change CPS read PIN"
+-msgstr ""
++msgstr "Imposta il PIN di lettura CPS"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "PIN_READ_REMOVE"
+ msgid "Remove CPS read PIN"
+-msgstr ""
++msgstr "Rimuovi il PIN di lettura CPS"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "PIN_MENU_CPS_SETUP"
+@@ -5985,167 +5985,167 @@ msgstr "Codeplug precedente"
+ #: core/ui/ui_net.c
+ msgctxt "NET_WHY_NUMBER"
+ msgid "Not a number of this network"
+-msgstr ""
++msgstr "Non è un numero di questa rete"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HOME_NOT_LINKED"
+ msgid "Not linked"
+-msgstr ""
++msgstr "Non collegato"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HOME_NO_LINK_KNOWN"
+ msgid "No link asked"
+-msgstr ""
++msgstr "Nessun link richiesto"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HOME_MARK_ELSEWHERE"
+ msgid " (asked elsewhere)"
+-msgstr ""
++msgstr " (richiesto altrove)"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HOME_MARK_ASKED"
+ msgid " (asked)"
+-msgstr ""
++msgstr " (richiesto)"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_TALKGROUP_SET"
+ msgid "Talkgroup set"
+-msgstr ""
++msgstr "Gruppo scelto"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_ROW_SEARCH"
+ msgid "Search by name"
+-msgstr ""
++msgstr "Cerca per nome"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_WHY_FAVORITES_FULL"
+ msgid "Favorites are full: 8"
+-msgstr ""
++msgstr "Preferiti pieni: 8"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_FAVORITE_REMOVED"
+ msgid "Removed from favorites"
+-msgstr ""
++msgstr "Tolto dai preferiti"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_FAVORITE_ADDED"
+ msgid "Added to favorites"
+-msgstr ""
++msgstr "Aggiunto ai preferiti"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_OK_USES_IT"
+ msgid ": OK uses it"
+-msgstr ""
++msgstr ": OK lo usa"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_TITLE_DIRECTORY"
+ msgid "Directory"
+-msgstr ""
++msgstr "Elenco"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HINT_DIRECTORY"
+ msgid "OK pick  0-9 number  Hold: fav"
+-msgstr ""
++msgstr "OK scegli  0-9 numero  Tieni: pref"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_SEARCHING"
+ msgid "Searching..."
+-msgstr ""
++msgstr "Ricerca..."
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_NONE_FOUND"
+ msgid "No name has that text."
+-msgstr ""
++msgstr "Nessun nome contiene quel testo."
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_FIRST_FOUND"
+ msgid "The first 24. Type more to narrow it."
+-msgstr ""
++msgstr "I primi 24. Scrivi di più per restringere."
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TITLE_FOUND"
+ msgid "Found"
+-msgstr ""
++msgstr "Trovati"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HINT_FOUND"
+ msgid "OK pick  Hold: favorite  Back"
+-msgstr ""
++msgstr "OK scegli  Tieni: preferito  Indietro"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_GATEWAY"
+ msgid "Gateway: "
+-msgstr ""
++msgstr "Gateway: "
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_SAY_SENT"
+ msgid "Sent. The node answers by voice."
+-msgstr ""
++msgstr "Inviato. Il nodo risponde a voce."
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_DIALED"
+ msgid "The radio calls the node itself. PTT only talks."
+-msgstr ""
++msgstr "La radio chiama il nodo da sola. PTT parla soltanto."
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_DIRECT"
+ msgid "Pick a talkgroup, then PTT."
+-msgstr ""
++msgstr "Scegli un gruppo, poi PTT."
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_ROW_STATUS"
+ msgid "Status"
+-msgstr ""
++msgstr "Stato"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_ROW_DIAL"
+ msgid "Dial a number"
+-msgstr ""
++msgstr "Componi un numero"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_ROW_DISCONNECT"
+ msgid "Disconnect"
+-msgstr ""
++msgstr "Disconnetti"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_ROW_KEEP"
+ msgid "Keep talkgroup"
+-msgstr ""
++msgstr "Mantieni gruppo"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_ROW_LINK_BY_NAME"
+ msgid "Link by name"
+-msgstr ""
++msgstr "Collega per nome"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_WHY_MODULE"
+ msgid "Reflector and module: REF001 C"
+-msgstr ""
++msgstr "Riflettore e modulo: REF001 C"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_TYPE_NUMBER"
+ msgid "Type the number, then OK"
+-msgstr ""
++msgstr "Scrivi il numero, poi OK"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_KEEP_ON"
+ msgid "Talkgroup kept between repeaters"
+-msgstr ""
++msgstr "Gruppo mantenuto tra i ripetitori"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_KEEP_OFF"
+ msgid "Each repeater's default"
+-msgstr ""
++msgstr "Quello predefinito di ogni ripetitore"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_TITLE_LINK"
+ msgid "Link"
+-msgstr ""
++msgstr "Link"
+ 
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_FOUR_HINT"
+ msgid "4 digits then OK"
+-msgstr ""
++msgstr "4 cifre poi OK"
+ 
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_DIGIT_HINT"
+@@ -6175,7 +6175,7 @@ msgstr "PIN non disponibile"
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_READ_OFF"
+ msgid "CPS read PIN is off"
+-msgstr ""
++msgstr "PIN di lettura CPS disattivato"
+ 
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_NOT_SET"
+@@ -6190,7 +6190,7 @@ msgstr "Blocco CPS disattivato"
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_NEW_READ"
+ msgid "New CPS read PIN"
+-msgstr ""
++msgstr "Nuovo PIN di lettura CPS"
+ 
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_ENTER_NEW"
+@@ -6205,7 +6205,7 @@ msgstr "Ripeti il nuovo PIN"
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_READ_CURRENT"
+ msgid "Current CPS read PIN"
+-msgstr ""
++msgstr "PIN di lettura CPS attuale"
+ 
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_CPS_RELOCK"
+@@ -6250,7 +6250,7 @@ msgstr "I PIN non coincidono"
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_READ_ON"
+ msgid "CPS read PIN is on"
+-msgstr ""
++msgstr "PIN di lettura CPS attivato"
+ 
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_SET"
+@@ -6830,12 +6830,12 @@ msgstr "MON: monitor digitale"
+ #: core/ui/ui_screens.c
+ msgctxt "CALL_WHY_OTHER_DGID"
+ msgid "Other DG-ID: not played"
+-msgstr ""
++msgstr "Altro DG-ID: non riprodotto"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "CALL_WHY_OTHER_CAN"
+ msgid "Other CAN: not played"
+-msgstr ""
++msgstr "Altro CAN: non riprodotto"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "HOME_AM_UNAVAILABLE"
+@@ -7190,12 +7190,12 @@ msgstr "{Freq. TX|FreqTX}"
+ #: core/ui/ui_screens.c
+ msgctxt "QUICK_LABEL_CODE"
+ msgid "Code"
+-msgstr ""
++msgstr "Codice"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "QUICK_LABEL_DEST"
+ msgid "{Destination|Dest}"
+-msgstr ""
++msgstr "{Destinazione|Dest}"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "QUICK_LABEL_TRUNK"
+@@ -7235,7 +7235,7 @@ msgstr "6.25k"
+ #: core/ui/ui_screens.c core/ui/ui_wiresx.c
+ msgctxt "QUICK_VALUE_NODE"
+ msgid "Node"
+-msgstr ""
++msgstr "Nodo"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "QUICK_VALUE_ALL"
+@@ -7390,129 +7390,129 @@ msgstr "L'offerta non c'è più"
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_TOAST_STILL_ASKING"
+ msgid "Still asking the node"
+-msgstr ""
++msgstr "In attesa del nodo"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_WHY_YSF_ONLY"
+ msgid "Wires-X: on a YSF channel only"
+-msgstr ""
++msgstr "Wires-X: solo su un canale YSF"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_CONNECTING"
+ msgid "Connecting..."
+-msgstr ""
++msgstr "Connessione..."
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_DISCONNECTING"
+ msgid "Disconnecting..."
+-msgstr ""
++msgstr "Disconnessione..."
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_ASKING"
+ msgid "Asking the node..."
+-msgstr ""
++msgstr "Richiesta al nodo..."
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_NO_ANSWER_TEXT"
+ msgid "No answer from the node"
+-msgstr ""
++msgstr "Nessuna risposta dal nodo"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_NO_ROOM_FOUND"
+ msgid "No room found"
+-msgstr ""
++msgstr "Nessuna room trovata"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_NODE_REFUSED_TEXT"
+ msgid "The node couldn't connect"
+-msgstr ""
++msgstr "Il nodo non ha potuto connettersi"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_BODY_NOT_ASKED"
+ msgid "Status asks the node. Each row transmits briefly."
+-msgstr ""
++msgstr "Stato interroga il nodo. Ogni riga trasmette brevemente."
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_STATE_BUSY"
+ msgid "busy"
+-msgstr ""
++msgstr "occupato"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_STATE_NOT_CONNECTED"
+ msgid "not connected"
+-msgstr ""
++msgstr "non connesso"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_WHY_ID_FIVE"
+ msgid "A room ID has 5 digits"
+-msgstr ""
++msgstr "L'ID di una room ha 5 cifre"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_ALL_ROOMS"
+ msgid "All rooms"
+-msgstr ""
++msgstr "Tutte le room"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_ROOM"
+ msgid "Room "
+-msgstr ""
++msgstr "Room "
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_WHO"
+ msgid "Who is there"
+-msgstr ""
++msgstr "Chi è presente"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_TOAST_FAVORITE_REMOVED"
+ msgid "Removed from favorites"
+-msgstr ""
++msgstr "Tolta dalle preferite"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_BODY_NO_FAVORITES"
+ msgid "No rooms kept yet. Hold OK on a room in a list."
+-msgstr ""
++msgstr "Nessuna room salvata. Tieni premuto OK su una room di un elenco."
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_HINT_DIRECTORY"
+ msgid "OK connect  Hold: remove"
+-msgstr ""
++msgstr "OK connetti  Tieni: togli"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_BODY_NO_ROOMS"
+ msgid "The node has no rooms"
+-msgstr ""
++msgstr "Il nodo non ha room"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_BODY_PARTIAL"
+ msgid "Part of the list was lost"
+-msgstr ""
++msgstr "Parte dell'elenco è andata persa"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_PREVIOUS_PAGE"
+ msgid "Previous page"
+-msgstr ""
++msgstr "Pagina precedente"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_NEXT_PAGE"
+ msgid "Next page"
+-msgstr ""
++msgstr "Pagina successiva"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_WHY_FAVORITES_FULL"
+ msgid "Favorites are full"
+-msgstr ""
++msgstr "Preferite piene"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_TOAST_FAVORITE_ADDED"
+ msgid "Added to favorites"
+-msgstr ""
++msgstr "Aggiunta alle preferite"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_ROOMS"
+ msgid "Rooms"
+-msgstr ""
++msgstr "Room"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_HINT_ROOMS"
+ msgid "OK connect  Hold: fav"
+-msgstr ""
++msgstr "OK connetti  Tieni: pref"
+diff --git a/core/ui/lang/zh.po b/core/ui/lang/zh.po
+index 8ea2f5e..6f1e93e 100644
+--- a/core/ui/lang/zh.po
++++ b/core/ui/lang/zh.po
+@@ -527,7 +527,7 @@ msgstr "VOX：本机尚未支持"
+ #: core/ui/ui_app.c core/ui/ui_net.c
+ msgctxt "NET_WHY_NOT_A_NETWORK"
+ msgid "This channel is not on a network"
+-msgstr ""
++msgstr "此信道不在网络上"
+ 
+ #: core/ui/ui_app.c
+ msgctxt "QUICK_TOAST_BANDWIDTH_25_KHZ"
+@@ -597,7 +597,7 @@ msgstr "VOX 开：说话即发射"
+ #: core/ui/ui_app.c
+ msgctxt "NET_WHY_SLOT_FIXED"
+ msgid "Slot fixed on this network"
+-msgstr ""
++msgstr "此网络时隙固定"
+ 
+ #: core/ui/ui_app.c
+ msgctxt "QUICK_TOAST_TIMESLOT_1"
+@@ -1932,32 +1932,32 @@ msgstr "上下翻页  返回"
+ #: core/ui/ui_m17.c core/ui/ui_net.c
+ msgctxt "M17_TOAST_STILL_SENDING"
+ msgid "Still sending"
+-msgstr ""
++msgstr "仍在发送"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_WHY_M17_ONLY"
+ msgid "On an M17 channel only"
+-msgstr ""
++msgstr "仅限 M17 信道"
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c
+ msgctxt "M17_SAY_SENDING"
+ msgid "Sending..."
+-msgstr ""
++msgstr "发送中..."
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_SAY_SENT"
+ msgid "Sent. The gateway answers by voice."
+-msgstr ""
++msgstr "已发送。网关用语音回答。"
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_CANT_SEND"
+ msgid "Can't send now: channel in use, or no transmit here"
+-msgstr ""
++msgstr "现在无法发送：信道忙或此处不能发射"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_BODY_HELP"
+ msgid "Link, Info and Unlink transmit briefly."
+-msgstr ""
++msgstr "连接、信息和断开会快速发射。"
+ 
+ #: core/ui/ui_m17.c core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_DEST"
+@@ -1967,42 +1967,42 @@ msgstr "目标"
+ #: core/ui/ui_m17.c
+ msgctxt "M17_ROW_ALL"
+ msgid "Call everyone"
+-msgstr ""
++msgstr "呼叫所有人"
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c
+ msgctxt "M17_ROW_ECHO"
+ msgid "Echo test"
+-msgstr ""
++msgstr "回声测试"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_ROW_LINK"
+ msgid "Link reflector"
+-msgstr ""
++msgstr "连接服务器"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_ROW_INFO"
+ msgid "Gateway info"
+-msgstr ""
++msgstr "网关信息"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_ROW_UNLINK"
+ msgid "Unlink"
+-msgstr ""
++msgstr "断开"
+ 
+ #: core/ui/ui_m17.c
+ msgctxt "M17_WHY_REFLECTOR_NAME"
+ msgid "Name and module: M17-USA A"
+-msgstr ""
++msgstr "格式：M17-USA A"
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c
+ msgctxt "M17_TOAST_ECHO"
+ msgid "PTT and talk: it plays back"
+-msgstr ""
++msgstr "按 PTT 说话：会回放"
+ 
+ #: core/ui/ui_m17.c core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "HINT_1_6_PICK_BACK"
+ msgid "1-6 pick  Back"
+-msgstr ""
++msgstr "1-6 选  返回"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "HUB_ROW_LAST_CALLER"
+@@ -2622,7 +2622,7 @@ msgstr ""
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_DMR_KEY"
+ msgid "Key ID"
+-msgstr ""
++msgstr "密钥 ID"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHMAP_TEXT_NUMBER"
+@@ -2777,17 +2777,17 @@ msgstr "模式"
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_NETWORK"
+ msgid "Network"
+-msgstr ""
++msgstr "网络"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_NET_PREFIX"
+ msgid "Hotspot prefix"
+-msgstr ""
++msgstr "热点前置码"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_NET_TG"
+ msgid "Default TG"
+-msgstr ""
++msgstr "默认组"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_RATE"
+@@ -2912,12 +2912,12 @@ msgstr "省电"
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_DMR_PRIVACY"
+ msgid "Privacy"
+-msgstr ""
++msgstr "加密"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_AES_KEY"
+ msgid "AES-256 key"
+-msgstr ""
++msgstr "AES-256 密钥"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_LABEL_NXDN_SCRAMBLER"
+@@ -2957,7 +2957,7 @@ msgstr "数据类型"
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_VALUE_NET_CONTACT"
+ msgid "The contact"
+-msgstr ""
++msgstr "联系人"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_VALUE_TRUNK_ALL"
+@@ -3072,7 +3072,7 @@ msgstr "DCS 码仅用 0-7"
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_TOAST_NET_TG_LONG"
+ msgid "Too long for the hotspot prefix"
+-msgstr ""
++msgstr "超出热点前置码位数"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "CHAN_TOAST_NXDN_ID_MAX"
+@@ -3472,7 +3472,7 @@ msgstr "热点"
+ #: core/ui/ui_menus.c
+ msgctxt "TITLE_BATTERY"
+ msgid "Battery"
+-msgstr ""
++msgstr "电池"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "TITLE_ABOUT"
+@@ -3517,7 +3517,7 @@ msgstr "中继台（ERDM 式）"
+ #: core/ui/ui_menus.c
+ msgctxt "TITLE_SUPPLY"
+ msgid "Supply"
+-msgstr ""
++msgstr "供电"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "POS_BODY_NO_GPS_OR_OFF"
+@@ -4332,7 +4332,7 @@ msgstr "收到的区域/信道"
+ #: core/ui/ui_menus.c
+ msgctxt "TOOLS_ROW_ZONE_SCAN_SPEED"
+ msgid "Zone scan speed"
+-msgstr ""
++msgstr "区域扫描速度"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "SET_LABEL_RX_PAST_BANDS"
+@@ -4957,12 +4957,12 @@ msgstr "DG-ID 下"
+ #: core/ui/ui_menus.c core/ui/ui_screens.c
+ msgctxt "QUICK_LABEL_LINK"
+ msgid "Link"
+-msgstr ""
++msgstr "连接"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "KEYFN_VALUE_TIMESLOT"
+ msgid "Timeslot"
+-msgstr ""
++msgstr "时隙"
+ 
+ #: core/ui/ui_menus.c core/ui/ui_screens.c
+ msgctxt "TITLE_EMERGENCY"
+@@ -5022,7 +5022,7 @@ msgstr "停止"
+ #: core/ui/ui_menus.c
+ msgctxt "SET_LABEL_EMPTY_CHANNEL_DWELL"
+ msgid "Empty-channel dwell"
+-msgstr ""
++msgstr "空信道停留"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "SET_LABEL_SCAN_RESUME_DELAY"
+@@ -5422,7 +5422,7 @@ msgstr "固定位置"
+ #: core/ui/ui_menus.c
+ msgctxt "SET_LABEL_SEND_IN_DMR_CALLS"
+ msgid "Send in calls"
+-msgstr "DMR 通话带位置"
++msgstr "通话带位置"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "SAVE_GPS_POSITION"
+@@ -5537,12 +5537,12 @@ msgstr "关闭开机 PIN"
+ #: core/ui/ui_menus.c
+ msgctxt "PIN_READ_SET"
+ msgid "Set or change CPS read PIN"
+-msgstr ""
++msgstr "设置 CPS 读取 PIN"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "PIN_READ_REMOVE"
+ msgid "Remove CPS read PIN"
+-msgstr ""
++msgstr "关闭 CPS 读取 PIN"
+ 
+ #: core/ui/ui_menus.c
+ msgctxt "PIN_MENU_CPS_SETUP"
+@@ -5987,167 +5987,167 @@ msgstr "旧电台频率"
+ #: core/ui/ui_net.c
+ msgctxt "NET_WHY_NUMBER"
+ msgid "Not a number of this network"
+-msgstr ""
++msgstr "不是此网络的号码"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HOME_NOT_LINKED"
+ msgid "Not linked"
+-msgstr ""
++msgstr "未连接"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HOME_NO_LINK_KNOWN"
+ msgid "No link asked"
+-msgstr ""
++msgstr "未请求连接"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HOME_MARK_ELSEWHERE"
+ msgid " (asked elsewhere)"
+-msgstr ""
++msgstr " （别处请求）"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HOME_MARK_ASKED"
+ msgid " (asked)"
+-msgstr ""
++msgstr " （已请求）"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_TALKGROUP_SET"
+ msgid "Talkgroup set"
+-msgstr ""
++msgstr "通话组已设置"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_ROW_SEARCH"
+ msgid "Search by name"
+-msgstr ""
++msgstr "按名称查找"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_WHY_FAVORITES_FULL"
+ msgid "Favorites are full: 8"
+-msgstr ""
++msgstr "收藏已满：8"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_FAVORITE_REMOVED"
+ msgid "Removed from favorites"
+-msgstr ""
++msgstr "已取消收藏"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_FAVORITE_ADDED"
+ msgid "Added to favorites"
+-msgstr ""
++msgstr "已收藏"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_OK_USES_IT"
+ msgid ": OK uses it"
+-msgstr ""
++msgstr "：OK 使用"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_TITLE_DIRECTORY"
+ msgid "Directory"
+-msgstr ""
++msgstr "目录"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HINT_DIRECTORY"
+ msgid "OK pick  0-9 number  Hold: fav"
+-msgstr ""
++msgstr "OK 选择  0-9 号码  长按：收藏"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_SEARCHING"
+ msgid "Searching..."
+-msgstr ""
++msgstr "查找中..."
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_NONE_FOUND"
+ msgid "No name has that text."
+-msgstr ""
++msgstr "无名称含此文字。"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_FIRST_FOUND"
+ msgid "The first 24. Type more to narrow it."
+-msgstr ""
++msgstr "前24个。再输入更多。"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TITLE_FOUND"
+ msgid "Found"
+-msgstr ""
++msgstr "找到"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_HINT_FOUND"
+ msgid "OK pick  Hold: favorite  Back"
+-msgstr ""
++msgstr "OK 选择  长按：收藏  返回"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_GATEWAY"
+ msgid "Gateway: "
+-msgstr ""
++msgstr "网关： "
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_SAY_SENT"
+ msgid "Sent. The node answers by voice."
+-msgstr ""
++msgstr "已发送。站点用语音回答。"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_DIALED"
+ msgid "The radio calls the node itself. PTT only talks."
+-msgstr ""
++msgstr "电台自行呼叫站点。PTT 仅通话。"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_BODY_DIRECT"
+ msgid "Pick a talkgroup, then PTT."
+-msgstr ""
++msgstr "选择通话组，然后按 PTT。"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_ROW_STATUS"
+ msgid "Status"
+-msgstr ""
++msgstr "状态"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_ROW_DIAL"
+ msgid "Dial a number"
+-msgstr ""
++msgstr "输入号码"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_ROW_DISCONNECT"
+ msgid "Disconnect"
+-msgstr ""
++msgstr "断开"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_ROW_KEEP"
+ msgid "Keep talkgroup"
+-msgstr ""
++msgstr "保持通话组"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_ROW_LINK_BY_NAME"
+ msgid "Link by name"
+-msgstr ""
++msgstr "按名称连接"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_WHY_MODULE"
+ msgid "Reflector and module: REF001 C"
+-msgstr ""
++msgstr "格式：REF001 C"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_TYPE_NUMBER"
+ msgid "Type the number, then OK"
+-msgstr ""
++msgstr "输入号码，然后 OK"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_KEEP_ON"
+ msgid "Talkgroup kept between repeaters"
+-msgstr ""
++msgstr "中继间保持通话组"
+ 
+ #: core/ui/ui_net.c
+ msgctxt "NET_TOAST_KEEP_OFF"
+ msgid "Each repeater's default"
+-msgstr ""
++msgstr "中继的默认"
+ 
+ #: core/ui/ui_net.c core/ui/ui_wiresx.c
+ msgctxt "NET_TITLE_LINK"
+ msgid "Link"
+-msgstr ""
++msgstr "连接"
+ 
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_FOUR_HINT"
+ msgid "4 digits then OK"
+-msgstr ""
++msgstr "4 位数字后按 OK"
+ 
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_DIGIT_HINT"
+@@ -6177,7 +6177,7 @@ msgstr "不能设置 PIN"
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_READ_OFF"
+ msgid "CPS read PIN is off"
+-msgstr ""
++msgstr "CPS 读取 PIN 已关"
+ 
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_NOT_SET"
+@@ -6192,7 +6192,7 @@ msgstr "CPS 锁已关"
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_NEW_READ"
+ msgid "New CPS read PIN"
+-msgstr ""
++msgstr "新 CPS 读取 PIN"
+ 
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_ENTER_NEW"
+@@ -6207,7 +6207,7 @@ msgstr "再次输入 PIN"
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_READ_CURRENT"
+ msgid "Current CPS read PIN"
+-msgstr ""
++msgstr "当前 CPS 读取 PIN"
+ 
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_CPS_RELOCK"
+@@ -6252,7 +6252,7 @@ msgstr "PIN 不一致"
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_READ_ON"
+ msgid "CPS read PIN is on"
+-msgstr ""
++msgstr "CPS 读取 PIN 已开"
+ 
+ #: core/ui/ui_pin.c
+ msgctxt "PIN_SET"
+@@ -6832,12 +6832,12 @@ msgstr "MON：数字监听"
+ #: core/ui/ui_screens.c
+ msgctxt "CALL_WHY_OTHER_DGID"
+ msgid "Other DG-ID: not played"
+-msgstr ""
++msgstr "其他 DG-ID：不播放"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "CALL_WHY_OTHER_CAN"
+ msgid "Other CAN: not played"
+-msgstr ""
++msgstr "其他 CAN：不播放"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "HOME_AM_UNAVAILABLE"
+@@ -7197,7 +7197,7 @@ msgstr ""
+ #: core/ui/ui_screens.c
+ msgctxt "QUICK_LABEL_DEST"
+ msgid "{Destination|Dest}"
+-msgstr ""
++msgstr "{目标|目标}"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "QUICK_LABEL_TRUNK"
+@@ -7237,7 +7237,7 @@ msgstr "6.25k"
+ #: core/ui/ui_screens.c core/ui/ui_wiresx.c
+ msgctxt "QUICK_VALUE_NODE"
+ msgid "Node"
+-msgstr ""
++msgstr "站点"
+ 
+ #: core/ui/ui_screens.c
+ msgctxt "QUICK_VALUE_ALL"
+@@ -7392,129 +7392,129 @@ msgstr "该邀请已失效"
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_TOAST_STILL_ASKING"
+ msgid "Still asking the node"
+-msgstr ""
++msgstr "仍在询问站点"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_WHY_YSF_ONLY"
+ msgid "Wires-X: on a YSF channel only"
+-msgstr ""
++msgstr "Wires-X：仅限 YSF 信道"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_CONNECTING"
+ msgid "Connecting..."
+-msgstr ""
++msgstr "连接中..."
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_DISCONNECTING"
+ msgid "Disconnecting..."
+-msgstr ""
++msgstr "断开中..."
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_ASKING"
+ msgid "Asking the node..."
+-msgstr ""
++msgstr "正在询问站点..."
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_NO_ANSWER_TEXT"
+ msgid "No answer from the node"
+-msgstr ""
++msgstr "站点无应答"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_NO_ROOM_FOUND"
+ msgid "No room found"
+-msgstr ""
++msgstr "未找到群组"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_SAY_NODE_REFUSED_TEXT"
+ msgid "The node couldn't connect"
+-msgstr ""
++msgstr "站点无法连接"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_BODY_NOT_ASKED"
+ msgid "Status asks the node. Each row transmits briefly."
+-msgstr ""
++msgstr "状态会询问站点。所有行会快速发射。"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_STATE_BUSY"
+ msgid "busy"
+-msgstr ""
++msgstr "忙"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_STATE_NOT_CONNECTED"
+ msgid "not connected"
+-msgstr ""
++msgstr "未连接"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_WHY_ID_FIVE"
+ msgid "A room ID has 5 digits"
+-msgstr ""
++msgstr "群组 ID 为 5 位数字"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_ALL_ROOMS"
+ msgid "All rooms"
+-msgstr ""
++msgstr "全部群组"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_ROOM"
+ msgid "Room "
+-msgstr ""
++msgstr "群组 "
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_WHO"
+ msgid "Who is there"
+-msgstr ""
++msgstr "群组中的人"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_TOAST_FAVORITE_REMOVED"
+ msgid "Removed from favorites"
+-msgstr ""
++msgstr "已取消收藏"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_BODY_NO_FAVORITES"
+ msgid "No rooms kept yet. Hold OK on a room in a list."
+-msgstr ""
++msgstr "尚未收藏群组。在列表中长按 OK 收藏。"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_HINT_DIRECTORY"
+ msgid "OK connect  Hold: remove"
+-msgstr ""
++msgstr "OK 连接  长按：删除"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_BODY_NO_ROOMS"
+ msgid "The node has no rooms"
+-msgstr ""
++msgstr "站点无群组"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_BODY_PARTIAL"
+ msgid "Part of the list was lost"
+-msgstr ""
++msgstr "列表不全"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_PREVIOUS_PAGE"
+ msgid "Previous page"
+-msgstr ""
++msgstr "上一页"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_NEXT_PAGE"
+ msgid "Next page"
+-msgstr ""
++msgstr "下一页"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_WHY_FAVORITES_FULL"
+ msgid "Favorites are full"
+-msgstr ""
++msgstr "收藏已满"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_TOAST_FAVORITE_ADDED"
+ msgid "Added to favorites"
+-msgstr ""
++msgstr "已收藏"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_ROW_ROOMS"
+ msgid "Rooms"
+-msgstr ""
++msgstr "群组"
+ 
+ #: core/ui/ui_wiresx.c
+ msgctxt "WX_HINT_ROOMS"
+ msgid "OK connect  Hold: fav"
+-msgstr ""
++msgstr "OK 连接  长按：收藏"
