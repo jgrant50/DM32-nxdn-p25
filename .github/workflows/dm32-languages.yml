@@ -35,11 +35,19 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          repository: donttellmeimcute/dm32-web-cps-flasher
-          ref: 246459bb6e63a2f0a791f6e5a3867ec8ee254936
+          # The language tools and translations (tools/languages/*.json). Every UI string of this firmware needs a
+          # translation there, or the build stops at the string table: move this pin when new strings are added.
+          repository: jgrant50/dm32-web-cps-flasher
+          ref: 06a0f8d9907ae25341d86874a1bd2ecc22b8fe41
           path: builder
           sparse-checkout: tools/languages
           persist-credentials: false
+      - name: Add DM32 labels introduced after the pinned language builder
+        # The pinned builder may already carry these labels (jgrant50's pin does): apply the patch only when it is missing
+        run: |
+          patch="$GITHUB_WORKSPACE/integration/dm32-language-labels.patch"
+          if git -C builder apply --check -R "$patch" 2>/dev/null; then echo "labels already in the pinned builder"
+          else git -C builder apply "$patch"; fi
       - name: Pin the release and all its variants
         id: catalog
         env:
@@ -51,6 +59,8 @@ jobs:
           presets=$(python3 builder/tools/languages/prepare_release.py manifests builder "$tag")
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "presets=$presets" >> "$GITHUB_OUTPUT"
+      - name: Generate all language tables before starting the preset builds
+        run: python3 tools/check_language_packs.py builder
       - uses: actions/upload-artifact@v4
         with:
           name: dm32-language-sources

@@ -26,7 +26,7 @@ class BuildTreeGuards(unittest.TestCase):
                 self.assertEqual(applied.count(build_current.PATCH_DIR / 'weak-uhf-rx.patch'), int(enabled))
 
     def test_phase2_tracking_requires_phase2_and_follows_simulcast(self):
-        for options in ([], ['--p25-phase2']):
+        for options in ([], ['--p25-phase2'], ['--extended-fm']):
             with self.subTest(options=options), patch('sys.argv', ['build_current.py', *options]), \
                     patch.object(build_current, 'check_monitor_cw'), \
                     patch.object(build_current, 'prepare'), \
@@ -41,9 +41,24 @@ class BuildTreeGuards(unittest.TestCase):
                 self.assertEqual(applied.count('registry-make-env.patch'), 1)
                 self.assertEqual(applied.count('factory-centered-scroll-ci.patch'), 1)
                 self.assertEqual(applied.count('radio-issues-dec14.patch'), 1)
+                # The network-link series' Wires-X takes the place of the fork's room memory and status confirmation
+                self.assertEqual(applied.count('ysf-room-memory.patch'), 0)
+                self.assertEqual(applied.count('wiresx-status-confirmation.patch'), 0)
+                self.assertLess(applied.index('ysf-wiresx-reply.patch'), applied.index('link-wiresx.patch'))
+                # The fork's P25 trunked hold, fitted on top of the series (its Phase 2 copy on that tree)
+                hold = 'p25-trunk-manual-hold-network-link%s.patch' % ('-phase2' if '--p25-phase2' in options else '')
+                self.assertEqual(applied.count(hold), 1)
+                self.assertLess(applied.index('wiresx-rx-damaged.patch'), applied.index(hold))
                 tracking = 'p25-phase2-rx-tracking.patch'
-                self.assertEqual(applied.count(tracking), int(bool(options)))
-                if options:
+                self.assertEqual(applied.count('extended-fm.patch'), int('--extended-fm' in options))
+                if '--extended-fm' in options:
+                    command = run.call_args_list[-1].args
+                    self.assertIn('BUILD=build/dm32-ext-fm', command)
+                    self.assertIn('GITVERSION=eeb1b0ef-xfm', command)
+                    # The network-link series leaves the satellite TLE store out of every full-mode image (flash)
+                    self.assertIn('CONFIG_SATELLITE_TLE=n', command)
+                self.assertEqual(applied.count(tracking), int('--p25-phase2' in options))
+                if '--p25-phase2' in options:
                     self.assertLess(applied.index('p25-simulcast.patch'), applied.index(tracking))
 
     def test_caller_extensions_build_with_the_registry_fix(self):

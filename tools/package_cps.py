@@ -146,6 +146,8 @@ def package(out, source=URL, firmware_dir=ROOT / "dist"):
         shutil.copyfile(ROOT / "docs/data/dstar/dstar-calls-quadnet.txt", lists / "dstar-calls-quadnet.txt")
         # and the reflector lists (codeplug/reflists.js), with their index.json, in their own folder
         package_reflectors(ROOT / "docs/data/reflectors", lists / "reflectors")
+        # (The fork's ysf-room-csv.patch, a YSF channel's Wires-X room column, is left out: this firmware keeps a
+        # channel's room as its link target, link-target.patch above, not in the fork's YSF channel record)
         # The matching package uses the same default signal tools as this firmware.
         shutil.copyfile(ASSETS / "signal-tools-custommodes.js", tree / "static/js/flasher/custommodes.js")
         # The pinned editor predates the DM-36. Its offline catalog drives serial identification.
@@ -169,7 +171,8 @@ def package(out, source=URL, firmware_dir=ROOT / "dist"):
             privacy_labels = json.loads((editor_source / f"i18n/{lang}.json").read_text())
             labels.update({key: value for key, value in privacy_labels.items()
                            if key.startswith(("editor.protected.", "editor.bulk_", "editor.keys.bulk_arc4",
-                                              "editor.csv.err.privacy_")) or key == "editor.csv.save_privacy"})
+                                              "editor.csv.err.privacy_", "editor.ysf.room"))
+                           or key in ("editor.csv.save_privacy", "editor.problem.ysf_room")})
             html = html[:mark.start(2)] + json.dumps(labels, ensure_ascii=False) + html[mark.end(2):]
             html = re.sub(r'<script[^>]*src="[^"]*/(?:pwa|kofi-supporters|visit-counter)\.js[^"]*"[^>]*></script>', "", html)
             html = re.sub(r'\n?<section class="wrap creator-wrap".*?</div>\s*</div>\s*</section>\s*?\n', "\n", html, flags=re.S)
