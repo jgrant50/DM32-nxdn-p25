@@ -19,6 +19,8 @@ Desde el 17 de noviembre de 2026 se compila sobre
 los cambios de esta rama en [`integration/current/base.patch`](integration/current/base.patch). Deriva de
 [Open25-DM32](https://github.com/tylerwatt12/Open25-DM32) (tylerwatt12). La mantiene **lyra XE1POC**.
 
+**jgrant50 fork:** upstream donttellmeimcute/DM32-nxdn-p25 merged up to `e4456f9` (17 December 2026), plus Settings > Display > Battery display and the UI simulator.
+
 > Firmware experimental. Úsalo bajo tu responsabilidad, solo en frecuencias en las que tengas licencia y con un respaldo de tu radio.
 >
 > **Sobre AES-256:** solo para sistemas comerciales / Part 90 autorizados para cifrar. No lo uses en bandas de radioaficionado: el servicio de aficionados es en claro, aun con licencia.
