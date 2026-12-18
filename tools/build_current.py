@@ -497,9 +497,14 @@ def check_monitor_cw():
 		run(binary)
 
 
-def apply_branch_series(tree, dstar=True):
+def apply_branch_series(tree, dstar=True, p25_phase2=False):
 	"""This branch's patches (jeffgus), on top of every patch of the fork's, including those main() applies after
 	prepare()"""
+	# On the P25 Phase 2 tree four of the series' patches meet Phase 2's own changes to the same lines: their
+	# <name>-phase2.patch copies are fitted to it (this repository's, 2026-12-18)
+	def fitted(name):
+		return PATCH_DIR / (name + ('-phase2.patch' if p25_phase2 and (PATCH_DIR / (name + '-phase2.patch')).exists() else '.patch'))
+
 	# The catalogs synced with the fork's sources first (the fork syncs them after its last patch): this branch's
 	# patches carry only their own strings
 	run('python3', tree / 'tools/i18n.py', '--sync', cwd=tree)
@@ -528,9 +533,9 @@ def apply_branch_series(tree, dstar=True):
 	# dstar-series.patch), and a caller's speed, course and altitude read and shown on YSF, M17 and D-STAR
 	run('git', 'apply', '--binary', PATCH_DIR / 'call-position.patch', cwd=tree)
 	# P25: the position a caller sends in its link control (a manufacturer-specific word, learned off the air), read
-	run('git', 'apply', '--binary', PATCH_DIR / 'p25-position.patch', cwd=tree)
+	run('git', 'apply', '--binary', fitted('p25-position'), cwd=tree)
 	# P25: a caller's name, read from the low speed data (a manufacturer-specific message, learned off the air)
-	run('git', 'apply', '--binary', PATCH_DIR / 'p25-alias.patch', cwd=tree)
+	run('git', 'apply', '--binary', fitted('p25-alias'), cwd=tree)
 	# What the re-fit onto the fork's main needed: our YSF call line on the fork's portrait YSF Home, tests matched to
 	# the fork's changed setups
 	run('git', 'apply', '--binary', PATCH_DIR / 'upstream-refit.patch', cwd=tree)
@@ -551,7 +556,7 @@ def apply_branch_series(tree, dstar=True):
 	# Network fixes (GitHub issues #1, #2): the channel editor's binding waits for its channel's write; stored P25 and
 	# NXDN channels get Link and the directory; the radio core takes a changed binding once; the list loader keeps one
 	# separator per file and warns about lines it leaves out
-	run('git', 'apply', '--binary', PATCH_DIR / 'network-bugfixes.patch', cwd=tree)
+	run('git', 'apply', '--binary', fitted('network-bugfixes'), cwd=tree)
 	# Network follow-ups: the editor hands the binding over before the channel's write (a failing write drops it); a
 	# list's first line with a trailing tab and lines that can't be read are warned about; the DMR VFO is on no
 	# network; the Wires-X favorites and their names in one storage job
@@ -606,7 +611,7 @@ def apply_branch_series(tree, dstar=True):
 	run('git', 'apply', '--binary', PATCH_DIR / 'list-import-log.patch', cwd=tree)
 	# Every mode linked with LTO (the DM-32's default since fork 11fd0ff): the UI task 32 words more (its deepest path was
 	# 84 bytes over), the start task 16, and the heap as much more (boards/dm32/freertos_board.h)
-	run('git', 'apply', '--binary', PATCH_DIR / 'lto-stacks.patch', cwd=tree)
+	run('git', 'apply', '--binary', fitted('lto-stacks'), cwd=tree)
 	# Bubble lists: Link on every mode, Repeaters, Find, the message view and every other list with a help text or a
 	# header drawn in the Bubble style (the text in a card, smaller pills below it), not in the classic layout
 	run('git', 'apply', '--binary', PATCH_DIR / 'ui-bubble-lists.patch', cwd=tree)
@@ -631,6 +636,9 @@ def apply_branch_series(tree, dstar=True):
 	# Wires-X replies over a poor path: a Data FR frame kept with one good half, a status or link reply read from its
 	# first 60 bytes, and "Reply damaged" (not "No answer") for a reply that arrived and could not be read
 	run('git', 'apply', '--binary', PATCH_DIR / 'wiresx-rx-damaged.patch', cwd=tree)
+	# The UI simulator (uiSimAll, the web page's too) built with the Bubble UI and Visual style, as the release is
+	# (this repository's, 2026-12-17)
+	run('git', 'apply', '--binary', PATCH_DIR / 'sim-bubble.patch', cwd=tree)
 
 
 def main():
@@ -827,7 +835,7 @@ def main():
 	run('git', 'apply', '--binary', PATCH_DIR / 'div64.patch', cwd=tree)
 	# This branch's series, after every patch of the fork's (it has the fork's caller, networks, repeater and units
 	# overlays built in)
-	apply_branch_series(tree)
+	apply_branch_series(tree, p25_phase2=args.p25_phase2)
 	# Experimental P25 Phase 2 data receive (this repository's, on top of the branch series)
 	if args.p25_phase2:
 		run('git', 'apply', '--binary', PATCH_DIR / 'data-rx.patch', cwd=tree)

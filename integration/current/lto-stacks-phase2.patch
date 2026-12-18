@@ -1,0 +1,17 @@
+diff --git a/boards/dm32/freertos_board.h b/boards/dm32/freertos_board.h
+index eba9868..cb554ec 100644
+--- a/boards/dm32/freertos_board.h
++++ b/boards/dm32/freertos_board.h
+@@ -17,8 +17,11 @@
+ #define START_TASK_STACK        736
+ #define RADIO_TASK_STACK        912
+ #define DMR_TASK_STACK          576
++// The network-link series' UI path (a menu's crash-report row down to the settings read and the flash driver) needs
++// 84 bytes more than the default 504 words: 32 more for the UI task, and the heap grows by as much
++#define UI_TASK_STACK_WORDS     536
+ #define configTOTAL_HEAP_SIZE   (32 * 1024 + 512 + 4 * ((START_TASK_STACK - 640) + \
+-                                (RADIO_TASK_STACK - 768) + (DMR_TASK_STACK - 512)))
++                                (RADIO_TASK_STACK - 768) + (DMR_TASK_STACK - 512) + (UI_TASK_STACK_WORDS - 504)))
+ #else
+ // Smaller digital-mode sets can use larger task frames after LTO.
+ // Add space for those stacks while keeping the same heap headroom.

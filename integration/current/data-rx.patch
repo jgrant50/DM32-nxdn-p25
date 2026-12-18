@@ -1,72 +1,8 @@
---- a/hal/hal_afsk.h
-+++ b/hal/hal_afsk.h
-@@ -40,6 +40,8 @@
- 	// Optional loss notification. True discards queued PCM and acknowledges a discontinuity; the consumer must
- 	// reset partial symbols before reading again. Check before and after each read to catch an interrupt overrun.
- 	bool (*rx_discontinuity)(void);
-+	// Optional RX-only capture. The provider restores the original rate at rx_stop.
-+	bool (*rx_data_start)(uint32_t rate, bool flat);
- } hal_afsk_t;
- 
- #endif
---- a/platform/hrc7000/hrc_afsk.h
-+++ b/platform/hrc7000/hrc_afsk.h
-@@ -18,6 +18,8 @@
- 	bool (*tx_route)(bool on);
- 	// Receive routing while APRS listens: the FM audio stays on the HR_C7000's input (fm_rx_audio.h). May be NULL
- 	void (*listen)(bool on);
-+	// A zero rate restores the previous receiver profile.
-+	bool (*data_profile)(uint32_t rate, bool flat);
- 	// PCM amplitude per level step (level 50 is the nominal 3 kHz peak; the modulator gain differs per board)
- 	int16_t amp_per_level;
- 	// Bell 202 only: the 1200 Hz tone's amplitude over the 2200 Hz tone's, Q12 (0: the same). A board whose transmit
---- a/platform/hrc7000/hrc_afsk.c
-+++ b/platform/hrc7000/hrc_afsk.c
-@@ -175,15 +175,33 @@
- 	return true;
- }
- 
-+static bool data_profile_active;
-+
- static void rx_stop(void)
- {
- 	if (!receiving)
- 		return;
- 	hrc_fm_rx_stop();
-+	if (data_profile_active) {
-+		hooks->data_profile(0, false);
-+		data_profile_active = false;
-+	}
- 	receiving = false;
- 	if (hooks->listen != NULL) {
- 		hooks->listen(false);
- 	}
-+}
-+
-+static bool rx_data_start(uint32_t rate, bool flat)
-+{
-+	if (!hooks || !hooks->data_profile || !rx_start())
-+		return false;
-+	if (!hooks->data_profile(rate, flat)) {
-+		rx_stop();
-+		return false;
-+	}
-+	data_profile_active = true;
-+	return true;
- }
- #endif
- 
-@@ -196,6 +214,7 @@
- #if (CONFIG_APRS_RX || CONFIG_CW) && CONFIG_DMR
- 	.rx_rate_hz = HRC7000_FM_RX_RATE,
- 	.rx_start = rx_start,
-+	.rx_data_start = rx_data_start,
- 	.rx_read = hrc_fm_rx_read,
- 	.rx_stop = rx_stop,
- 	.rx_discontinuity = hrc_fm_rx_discontinuity,
+diff --git a/boards/dm32/radio_dm32.c b/boards/dm32/radio_dm32.c
+index cab29cc..1bf0a45 100644
 --- a/boards/dm32/radio_dm32.c
 +++ b/boards/dm32/radio_dm32.c
-@@ -135,6 +135,7 @@
+@@ -141,6 +141,7 @@ static radio_status_t last_rx_status = { .rssi_dbm = -160, .noise = UINT8_MAX };
  static bool pcm_on;		// a beep or DMR voice plays through the codec
  static bool rx_audio;		// the squelch is open (the radio's audio hook)
  static bool asleep;		// the receiver is powered down between listen windows (rx_sleep)
@@ -74,7 +10,7 @@
  static bool aprs_listen;	// APRS takes the HR_C7000's FM audio (aprs_listen_route)
  static bool afsk_tx;		// APRS tones play through the prompt FIFO into the modulator (afsk_tx_route)
  
-@@ -481,6 +482,59 @@
+@@ -505,6 +506,59 @@ static subtone_t frequency_copy_tone(bool start)
  static bool afsk_tx_route(bool on);
  #endif
  #if CONFIG_APRS_AFSK || CONFIG_CW
@@ -134,7 +70,7 @@
  static void aprs_listen_route(bool on);
  
  // PCM amplitude with the microphone off the analog FM path (RadioFoundry #875). A level of 50 gives
-@@ -489,6 +543,7 @@
+@@ -513,6 +567,7 @@ static void aprs_listen_route(bool on);
  // 50, measured off air), so the 1200 Hz tone is played 1.5 times louder and both reach the 2200 Hz tone's deviation
  static const hrc_afsk_board_t afsk_board = {
  	.listen = aprs_listen_route,
@@ -142,7 +78,7 @@
  #if CONFIG_APRS_AFSK
  	.tx_route = afsk_tx_route, .amp_per_level = 9, .mark_q12 = 6129,
  #endif
-@@ -979,7 +1034,7 @@
+@@ -1013,7 +1068,7 @@ static void speaker_source(void)
  		p2_mic_idle_route(!analog);
  	}
  	if (mode == RADIO_MODE_FM && !transmitting) {
@@ -151,9 +87,11 @@
  		uint32_t s = hrc_irq_save();	// the AUDIO_CONTROL shadow is shared with the audio task
  		hrc7000_audio_bits(&modem, play ? C7_AUDIO_FM_PLAY : 0, play ? 0 : C7_AUDIO_FM_PLAY);
  		hrc_irq_restore(s);
+diff --git a/core/radio/radio.h b/core/radio/radio.h
+index 04d6149..cc291a7 100644
 --- a/core/radio/radio.h
 +++ b/core/radio/radio.h
-@@ -550,6 +550,7 @@
+@@ -568,6 +568,7 @@ typedef struct {
  		uint16_t pitch_hz;
  		int16_t rssi_dbm;
  		uint8_t wpm, tx_deny;
@@ -161,7 +99,7 @@
  		bool active, preview, evidence, refused, key_armed, rf_tx, rf_envelope;
  	} cw;
  #endif
-@@ -741,7 +742,8 @@
+@@ -791,7 +792,8 @@ void radio_req_tone_scan(radio_tscan_cmd_t cmd);
  enum {
  	CW_CONFIG, CW_RX_START, CW_RX_STOP, CW_PREVIEW_CQ, CW_PREVIEW_CALL, CW_PREVIEW_73,
  	CW_KEY_DOWN, CW_KEY_UP, CW_PREVIEW_TEXT, CW_CANCEL, CW_KEY_ARM,
@@ -171,30 +109,11 @@
  };
  void radio_req_cw(uint8_t action, uint8_t wpm, uint16_t pitch_hz);
  bool radio_req_cw_text(const char *text, uint8_t len, uint8_t wpm, uint16_t pitch_hz);
---- a/core/radio/radio_task.c
-+++ b/core/radio/radio_task.c
-@@ -798,7 +798,7 @@
- 
- void radio_req_cw(uint8_t action, uint8_t wpm, uint16_t pitch_hz)
- {
--	if (action != CW_PREVIEW_TEXT && action != CW_SEND_TEXT && action <= CW_RX_RF_START)
-+	if (action != CW_PREVIEW_TEXT && action != CW_SEND_TEXT && action <= CW_DATA_NEXT)
- 		post(RREQ_CW_TOOL, cw_control(action, wpm, pitch_hz), pdMS_TO_TICKS(50));
- }
- 
---- a/core/radio/radio_sm.h
-+++ b/core/radio/radio_sm.h
-@@ -696,6 +696,7 @@
- 	struct cw_audio cw_detector;
- 	uint32_t cw_sample_ms, cw_sample_last_ms;
- 	bool cw_capture;
-+	void *data_rx;
- 	morse_t cw_rf;
- 	uint32_t cw_rf_start_ms;
- 	bool cw_rf_key;
+diff --git a/core/radio/radio_sm.c b/core/radio/radio_sm.c
+index 3f583a8..7a78ab9 100644
 --- a/core/radio/radio_sm.c
 +++ b/core/radio/radio_sm.c
-@@ -11388,6 +11388,7 @@
+@@ -12158,6 +12158,7 @@ static void monitor_tick(radio_sm_t *sm, uint32_t now_ms)
  #endif
  
  #if CONFIG_CW
@@ -202,7 +121,7 @@
  #define CW_ENVELOPE_DBM (-105)
  #define CW_AUDIO_STALL_MS 160u
  
-@@ -11395,6 +11396,11 @@
+@@ -12165,6 +12166,11 @@ static void cw_receive_stop(radio_sm_t *sm)
  {
  	if (sm->cw_capture) {
  		sm->cw_capture = false;
@@ -214,7 +133,7 @@
  		board.afsk->rx_stop();
  	}
  	sm->view.cw.active = false;
-@@ -11405,25 +11411,85 @@
+@@ -12175,19 +12181,28 @@ static void cw_receive_reset(radio_sm_t *sm)
  {
  	cw_rx_init(&sm->cw_envelope, sm->view.cw.wpm, CW_ENVELOPE_DBM);
  	cw_audio_init(&sm->cw_detector);
@@ -225,9 +144,8 @@
  }
  
 -static bool cw_tool_available(const radio_sm_t *sm)
--{
 +static bool cw_channel_ok(const radio_sm_t *sm, unsigned mode)
-+{
+ {
 +	if (mode && (dual_running(sm) || sm->view.am_unavailable || sm->power_off_req ||
 +	    (mode == DATA_ACARS && !sm->view.am) || (mode == DATA_POCSAG && sm->view.am)))
 +		return false;
@@ -247,12 +165,10 @@
  	    (sm->view.state != RS_IDLE && sm->view.state != RS_RX))
  		return false;
  #if CONFIG_APRS_AFSK
- 	if (sm->aprs_phase != APRS_RF_OFF)
- 		return false;
- #endif
-+	return true;
-+}
-+
+@@ -12197,6 +12212,57 @@ static bool cw_tool_available(const radio_sm_t *sm)
+ 	return true;
+ }
+ 
 +static bool cw_tool_available(const radio_sm_t *sm)
 +{
 +	return cw_channel_ok(sm, 0);
@@ -301,10 +217,13 @@
 +	sm->data_rx = r;
 +	sm->view.cw.data_mode = mode;
 +	sm->view.cw.data_page = sm->view.cw.data_pages = 0;
- 	return true;
- }
- 
-@@ -11485,7 +11551,7 @@
++	return true;
++}
++
+ static bool cw_tool_in_use(const radio_sm_t *sm)
+ {
+ 	return sm->view.cw.active || sm->view.cw.preview || sm->view.cw.key_armed || sm->view.cw.rf_tx;
+@@ -12255,7 +12321,7 @@ static void cw_tool_preview(radio_sm_t *sm, const char *text, uint8_t len)
  
  void radio_sm_cw_text(radio_sm_t *sm, const char *text, uint8_t len, uint32_t control)
  {
@@ -313,7 +232,7 @@
  		return;
  #if CONFIG_MONITOR_SCAN
  	if (sm->monitor_session.owns_rx)
-@@ -11550,7 +11616,7 @@
+@@ -12320,7 +12386,7 @@ static void cw_rf_begin(radio_sm_t *sm, const char *text, uint8_t len, uint32_t
  
  void radio_sm_cw_send_text(radio_sm_t *sm, const char *text, uint8_t len, uint32_t control, uint32_t now_ms)
  {
@@ -322,7 +241,7 @@
  		return;
  	cw_tool_config(sm, control);
  	cw_rf_begin(sm, text, len, now_ms);
-@@ -11558,6 +11624,15 @@
+@@ -12328,6 +12394,15 @@ void radio_sm_cw_send_text(radio_sm_t *sm, const char *text, uint8_t len, uint32
  
  static void cw_tool_request(radio_sm_t *sm, uint32_t control, uint32_t now_ms)
  {
@@ -338,7 +257,7 @@
  	if (sm->view.cw.rf_tx && (uint8_t)control != CW_CANCEL)
  		return;
  	cw_tool_config(sm, control);
-@@ -11568,7 +11643,10 @@
+@@ -12338,7 +12413,10 @@ static void cw_tool_request(radio_sm_t *sm, uint32_t control, uint32_t now_ms)
  		break;
  	case CW_RX_START:
  	case CW_RX_RF_START:
@@ -350,7 +269,7 @@
  			cw_receive_stop(sm);
  			sm->view.cw.key_armed = false;
  			sm->view.cw.rf_envelope = (uint8_t)control == CW_RX_RF_START;
-@@ -11591,7 +11669,7 @@
+@@ -12361,7 +12439,7 @@ static void cw_tool_request(radio_sm_t *sm, uint32_t control, uint32_t now_ms)
  					board.radio->rx_sleep(false);
  				sm->save_on = sm->save_asleep = sm->view.rx_sleeping = false;
  #endif
@@ -359,7 +278,7 @@
  					sm->view.cw.refused = true;
  					break;
  				}
-@@ -11697,8 +11775,10 @@
+@@ -12467,8 +12545,10 @@ static void cw_receive_audio(radio_sm_t *sm, uint32_t now_ms)
  		sm->cw_sample_last_ms = now_ms;
  		if (stalled) {
  			// No hardware timestamps exist for this old queue. Reopen it to discard audio from before the gap.
@@ -372,7 +291,7 @@
  			if (!sm->cw_capture) {
  				sm->view.cw.active = false;
  				sm->view.cw.refused = true;
-@@ -11729,6 +11809,14 @@
+@@ -12499,6 +12579,14 @@ static void cw_receive_audio(radio_sm_t *sm, uint32_t now_ms)
  		}
  		budget -= n;
  		sm->cw_sample_last_ms = now_ms;
@@ -387,7 +306,7 @@
  		for (uint16_t i = 0; i < n; i++) {
  			bool keyed;
  			if (cw_audio_sample(&sm->cw_detector, samples[i], &keyed)) {
-@@ -11769,7 +11857,7 @@
+@@ -12539,7 +12627,7 @@ static void cw_tool_tick(radio_sm_t *sm, uint32_t now_ms)
  			cw_rf_stop(sm, now_ms);
  		return;
  	}
@@ -396,7 +315,7 @@
  		cw_tool_stop(sm, now_ms);
  		return;
  	}
-@@ -11793,6 +11881,16 @@
+@@ -12563,6 +12651,16 @@ static void cw_tool_tick(radio_sm_t *sm, uint32_t now_ms)
  
  void radio_sm_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
  {
@@ -413,28 +332,92 @@
  #if CONFIG_MONITOR_SCAN
  	if (req->type == RREQ_MONITOR_SCAN) {
  		monitor_command(sm, req->arg, now_ms);
---- a/core/ui/ui_nav.h
-+++ b/core/ui/ui_nav.h
-@@ -68,6 +68,7 @@
+diff --git a/core/radio/radio_sm.h b/core/radio/radio_sm.h
+index 4f06a45..9bd13a9 100644
+--- a/core/radio/radio_sm.h
++++ b/core/radio/radio_sm.h
+@@ -744,6 +744,7 @@ typedef struct {
+ 	struct cw_audio cw_detector;
+ 	uint32_t cw_sample_ms, cw_sample_last_ms;
+ 	bool cw_capture;
++	void *data_rx;
+ 	morse_t cw_rf;
+ 	uint32_t cw_rf_start_ms;
+ 	bool cw_rf_key;
+diff --git a/core/radio/radio_task.c b/core/radio/radio_task.c
+index ab8622f..a05d41c 100644
+--- a/core/radio/radio_task.c
++++ b/core/radio/radio_task.c
+@@ -835,7 +835,7 @@ static int32_t cw_control(uint8_t action, uint8_t wpm, uint16_t pitch_hz)
+ 
+ void radio_req_cw(uint8_t action, uint8_t wpm, uint16_t pitch_hz)
+ {
+-	if (action != CW_PREVIEW_TEXT && action != CW_SEND_TEXT && action <= CW_RX_RF_START)
++	if (action != CW_PREVIEW_TEXT && action != CW_SEND_TEXT && action <= CW_DATA_NEXT)
+ 		post(RREQ_CW_TOOL, cw_control(action, wpm, pitch_hz), pdMS_TO_TICKS(50));
+ }
+ 
+diff --git a/core/ui/lang/es.po b/core/ui/lang/es.po
+index e2d1d98..e99ce40 100644
+--- a/core/ui/lang/es.po
++++ b/core/ui/lang/es.po
+@@ -1777,6 +1777,30 @@ msgctxt "MSCAN_TITLE"
+ msgid "Frequency Scan"
+ msgstr "Escaneo cercano"
+ 
++msgctxt "DATA_RX_TITLE"
++msgid "Data RX"
++msgstr "RX de datos"
++
++msgctxt "DATA_RX_STOP"
++msgid "Stop RX"
++msgstr "Detener RX"
++
++msgctxt "DATA_RX_WAIT"
++msgid "Listening..."
++msgstr "Escuchando..."
++
++msgctxt "DATA_RX_MORE"
++msgid "Next page"
++msgstr "Sig. página"
++
++msgctxt "DATA_RX_HINT"
++msgid "Select a decoder"
++msgstr "Elige decodificador"
++
++msgctxt "DATA_RX_DENIED"
++msgid "Check AM/FM or stop scan"
++msgstr "Revisa AM/FM o el barrido"
++
+ #: core/ui/ui_find.c core/ui/ui_menus.c
+ msgctxt "MORSE_TOOL_TITLE"
+ msgid "Morse"
+diff --git a/core/ui/ui_find.c b/core/ui/ui_find.c
+index 1ecaaf0..67d3bf5 100644
+--- a/core/ui/ui_find.c
++++ b/core/ui/ui_find.c
+@@ -44,6 +44,7 @@ static const struct {
+ 	{ TRN(MSCAN_TITLE, "Frequency Scan"), "monitor nearby signal sweep scan", SCR_MONITOR_SCAN },
  #endif
  #if CONFIG_CW
- 	SCR_MORSE,
-+	SCR_DATA_RX,
++	{ TRN(DATA_RX_TITLE, "Data RX"), "acars vdl2 pocsag paging", SCR_DATA_RX },
+ 	{ TRN(MORSE_TOOL_TITLE, "Morse"), "cw telegraph practice", SCR_MORSE },
  #endif
- #if CONFIG_MONITOR_SCAN || CONFIG_CW
- 	SCR_SIGNAL_TOOLS,
+ 	{ TRX(WORD_VFO, "VFO"), NULL, SCR_ZONES },
+diff --git a/core/ui/ui_menus.c b/core/ui/ui_menus.c
+index 6734df5..e8c6e33 100644
 --- a/core/ui/ui_menus.c
 +++ b/core/ui/ui_menus.c
-@@ -8037,7 +8037,7 @@
+@@ -8379,7 +8379,7 @@ static bool mixed_rx_start(void)
  
  // Internal tool IDs stay independent of the shortcuts assigned to visible rows.
  enum { T_SCAN, T_POSITION, T_HOTSPOT, T_USB_NET, T_SFR, T_ROAM, T_DIAG, T_APRS, T_BATTERY, T_ZONE_OFFER,
 -       T_ZONE_SCAN, T_RX_EXT, T_VFO_SCAN_LOW, T_VFO_SCAN_HIGH, T_TONE_SCAN, T_RSSI_GRAPH, T_MONITOR_SCAN, T_CW,
 +       T_ZONE_SCAN, T_RX_EXT, T_VFO_SCAN_LOW, T_VFO_SCAN_HIGH, T_TONE_SCAN, T_RSSI_GRAPH, T_MONITOR_SCAN, T_CW, T_DATA_RX,
-        T_SATELLITE, T_NXDN_CHMAP, T_FREQ_COPY, T_DTMF, T_COUNT };
+        T_SATELLITE, T_NXDN_CHMAP, T_CALLER, T_FREQ_COPY, T_DTMF, T_WIRESX, T_REPEATERS, T_COUNT };
  
  // Defined with the generic settings groups below; appended to Tools so every existing tool keeps its number
-@@ -8071,7 +8071,7 @@
+@@ -8416,7 +8416,7 @@ static bool tool_shown(uint16_t i)
  		return false;
  #endif
  	}
@@ -443,7 +426,7 @@
  #if CONFIG_CW
  		return true;
  #else
-@@ -8146,6 +8146,7 @@
+@@ -8492,6 +8492,7 @@ static void tools_item(uint16_t row, ui_item_t *it)
  #endif
  #if CONFIG_CW
  		[T_CW] = TRN(MORSE_TOOL_TITLE, "Morse"),
@@ -451,7 +434,7 @@
  #endif
  #if CONFIG_SATELLITE_TLE
  		[T_SATELLITE] = TRN(SATELLITE_2, "Satellite"),
-@@ -8300,6 +8301,7 @@
+@@ -8651,6 +8652,7 @@ static void tools_select(uint16_t row, bool hold)
  #endif
  #if CONFIG_CW
  	case T_CW: ui_push(SCR_MORSE, 0); break;
@@ -459,7 +442,7 @@
  #endif
  	case T_POSITION:
  #if CONFIG_GPS && CONFIG_APRS_RX
-@@ -9082,6 +9084,67 @@
+@@ -9442,6 +9444,67 @@ static bool morse_key(const input_event_t *ev)
  
  static void morse_leave(void) { radio_req_cw(CW_CANCEL, morse_speed, morse_pitch); }
  
@@ -527,7 +510,7 @@
  static const ui_scr_def_t morse_screen = {
  	.name = "morse", .flags = SF_LIST | SF_FIELD, .prefix = TRN(MORSE_TOOL_TITLE, "Morse"),
  	.hint = TRN(HINT_BACK, "Back"), .body = morse_body, .count = morse_count, .item = morse_item,
-@@ -9093,6 +9156,8 @@
+@@ -9453,6 +9516,8 @@ static const ui_scr_def_t morse_screen = {
  static uint16_t signal_tools_count(void)
  {
  #if CONFIG_MONITOR_SCAN && CONFIG_CW
@@ -536,7 +519,7 @@
  	return 2;
  #else
  	return 1;
-@@ -9108,7 +9173,8 @@
+@@ -9468,7 +9533,8 @@ static void signal_tools_item(uint16_t i, ui_item_t *it)
  	}
  #endif
  #if CONFIG_CW
@@ -546,7 +529,7 @@
  #endif
  }
  
-@@ -9122,7 +9188,7 @@
+@@ -9482,7 +9548,7 @@ static void signal_tools_select(uint16_t i, bool hold)
  	}
  #endif
  #if CONFIG_CW
@@ -555,7 +538,7 @@
  #endif
  }
  
-@@ -11469,6 +11535,7 @@
+@@ -11755,6 +11821,7 @@ const ui_scr_def_t *const ui_scr[SCR_COUNT] = {
  #endif
  #if CONFIG_CW
  	[SCR_MORSE] = &morse_screen,
@@ -563,19 +546,131 @@
  #endif
  #if CONFIG_MONITOR_SCAN || CONFIG_CW
  	[SCR_SIGNAL_TOOLS] = &signal_tools_screen,
---- a/core/ui/ui_find.c
-+++ b/core/ui/ui_find.c
-@@ -44,6 +44,7 @@
- 	{ TRN(MSCAN_TITLE, "Frequency Scan"), "monitor nearby signal sweep scan", SCR_MONITOR_SCAN },
+diff --git a/core/ui/ui_nav.h b/core/ui/ui_nav.h
+index 8f18754..5e6844a 100644
+--- a/core/ui/ui_nav.h
++++ b/core/ui/ui_nav.h
+@@ -68,6 +68,7 @@ typedef enum {
  #endif
  #if CONFIG_CW
-+	{ TRN(DATA_RX_TITLE, "Data RX"), "acars vdl2 pocsag paging", SCR_DATA_RX },
- 	{ TRN(MORSE_TOOL_TITLE, "Morse"), "cw telegraph practice", SCR_MORSE },
+ 	SCR_MORSE,
++	SCR_DATA_RX,
  #endif
- 	{ TRX(WORD_VFO, "VFO"), NULL, SCR_ZONES },
+ #if CONFIG_MONITOR_SCAN || CONFIG_CW
+ 	SCR_SIGNAL_TOOLS,
+diff --git a/hal/hal_afsk.h b/hal/hal_afsk.h
+index 140ac04..238dc3c 100644
+--- a/hal/hal_afsk.h
++++ b/hal/hal_afsk.h
+@@ -40,6 +40,8 @@ typedef struct {
+ 	// Optional loss notification. True discards queued PCM and acknowledges a discontinuity; the consumer must
+ 	// reset partial symbols before reading again. Check before and after each read to catch an interrupt overrun.
+ 	bool (*rx_discontinuity)(void);
++	// Optional RX-only capture. The provider restores the original rate at rx_stop.
++	bool (*rx_data_start)(uint32_t rate, bool flat);
+ } hal_afsk_t;
+ 
+ #endif
+diff --git a/platform/hrc7000/hrc_afsk.c b/platform/hrc7000/hrc_afsk.c
+index 380e8cd..23df193 100644
+--- a/platform/hrc7000/hrc_afsk.c
++++ b/platform/hrc7000/hrc_afsk.c
+@@ -175,16 +175,34 @@ static bool rx_start(void)
+ 	return true;
+ }
+ 
++static bool data_profile_active;
++
+ static void rx_stop(void)
+ {
+ 	if (!receiving)
+ 		return;
+ 	hrc_fm_rx_stop();
++	if (data_profile_active) {
++		hooks->data_profile(0, false);
++		data_profile_active = false;
++	}
+ 	receiving = false;
+ 	if (hooks->listen != NULL) {
+ 		hooks->listen(false);
+ 	}
+ }
++
++static bool rx_data_start(uint32_t rate, bool flat)
++{
++	if (!hooks || !hooks->data_profile || !rx_start())
++		return false;
++	if (!hooks->data_profile(rate, flat)) {
++		rx_stop();
++		return false;
++	}
++	data_profile_active = true;
++	return true;
++}
+ #endif
+ 
+ const hal_afsk_t hrc_afsk = {
+@@ -196,6 +214,7 @@ const hal_afsk_t hrc_afsk = {
+ #if (CONFIG_APRS_RX || CONFIG_CW) && CONFIG_DMR
+ 	.rx_rate_hz = HRC7000_FM_RX_RATE,
+ 	.rx_start = rx_start,
++	.rx_data_start = rx_data_start,
+ 	.rx_read = hrc_fm_rx_read,
+ 	.rx_stop = rx_stop,
+ 	.rx_discontinuity = hrc_fm_rx_discontinuity,
+diff --git a/platform/hrc7000/hrc_afsk.h b/platform/hrc7000/hrc_afsk.h
+index 31cf62a..3d4c3d2 100644
+--- a/platform/hrc7000/hrc_afsk.h
++++ b/platform/hrc7000/hrc_afsk.h
+@@ -18,6 +18,8 @@ typedef struct {
+ 	bool (*tx_route)(bool on);
+ 	// Receive routing while APRS listens: the FM audio stays on the HR_C7000's input (fm_rx_audio.h). May be NULL
+ 	void (*listen)(bool on);
++	// A zero rate restores the previous receiver profile.
++	bool (*data_profile)(uint32_t rate, bool flat);
+ 	// PCM amplitude per level step (level 50 is the nominal 3 kHz peak; the modulator gain differs per board)
+ 	int16_t amp_per_level;
+ 	// Bell 202 only: the 1200 Hz tone's amplitude over the 2200 Hz tone's, Q12 (0: the same). A board whose transmit
+diff --git a/tests/host/hrc7000FmRxTest.c b/tests/host/hrc7000FmRxTest.c
+index ab67009..3d0165f 100644
+--- a/tests/host/hrc7000FmRxTest.c
++++ b/tests/host/hrc7000FmRxTest.c
+@@ -58,7 +58,15 @@ void hrc7000_fm_rx_audio_irq(hrc7000_t *d, bool on)
+ 
+ static bool tx_route(bool on) { (void)on; tx_routes++; return false; }
+ static void listen(bool on) { listen_on = on; listen_changes++; }
+-static const hrc_afsk_board_t routing = { .tx_route = tx_route, .listen = listen };
++static uint32_t data_profile_rate;
++static bool profile(uint32_t rate, bool flat)
++{
++	if (rate && (!flat || !listen_on || !irq_enabled))
++		return false;
++	data_profile_rate = rate;
++	return true;
++}
++static const hrc_afsk_board_t routing = { .tx_route = tx_route, .listen = listen, .data_profile = profile };
+ 
+ static void receive_half(int16_t value, unsigned which)
+ {
+@@ -138,6 +146,13 @@ int main(void)
+ 	unsigned stops = listen_changes;
+ 	hrc_afsk.rx_stop();
+ 	CHECK(listen_changes == stops);
++	CHECK(!hrc_afsk.rx_data_start(32000, false));
++	CHECK(!listen_on && !irq_enabled && data_profile_rate == 0);
++	CHECK(hrc_afsk.rx_data_start(32000, true));
++	CHECK(listen_on && irq_enabled && data_profile_rate == 32000);
++	CHECK(!hrc_afsk.rx_data_start(8000, true) && data_profile_rate == 32000);
++	hrc_afsk.rx_stop();
++	CHECK(!listen_on && !irq_enabled && data_profile_rate == 0);
+ 	CHECK(allocations == frees && tx_routes == 0 && listen_changes != 0 && locked == 0);
+ 	printf("FM receive PCM: %u checks passed (APRS RX=%d, CW=%d)\n", checks, CONFIG_APRS_RX, CONFIG_CW);
+ 	return 0;
+diff --git a/tests/host/radioCoreTest.c b/tests/host/radioCoreTest.c
+index 808d909..a4eccd8 100644
 --- a/tests/host/radioCoreTest.c
 +++ b/tests/host/radioCoreTest.c
-@@ -249,6 +249,14 @@
+@@ -249,6 +249,14 @@ static bool afsk_rx_start(void)
  	fm_starts++;
  	return true;
  }
@@ -590,7 +685,7 @@
  static void afsk_rx_stop(void)
  {
  	if (fm_capture)
-@@ -295,7 +303,7 @@
+@@ -295,7 +303,7 @@ static const hal_afsk_t fake_afsk = {
  	.tx_start = afsk_tx_start, .tx_busy = afsk_tx_busy, .tx_stop = afsk_tx_stop,
  #endif
  	.rx_start = afsk_rx_start, .rx_stop = afsk_rx_stop, .rx_read = afsk_rx_read, .rx_rate_hz = 8000,
@@ -599,7 +694,7 @@
  };
  #endif
  static bool a_start(audio_block_cb_t cb, void *ctx)
-@@ -14920,6 +14928,34 @@
+@@ -17273,6 +17281,34 @@ static void cw_audio_message(const char *message, unsigned wpm, unsigned hz)
  
  static void test_cw_audio_receive(void)
  {
@@ -634,9 +729,11 @@
  	static const uint8_t speeds[] = { 5, 20, 40 };
  	for (unsigned i = 0; i < sizeof speeds; i++) {
  		setup_codeplug();
+diff --git a/tests/host/uiSignalToolsTest.c b/tests/host/uiSignalToolsTest.c
+index fb7c093..142e062 100644
 --- a/tests/host/uiSignalToolsTest.c
 +++ b/tests/host/uiSignalToolsTest.c
-@@ -297,14 +297,29 @@
+@@ -297,14 +297,29 @@ static void signal_tools_access_test(const sim_geom_t *screen)
  	sim_reset(screen, SIM_MAP_K);
  	ui_push(SCR_TOOLS, 0);
  	const ui_scr_def_t *tools = ui_scr[SCR_TOOLS];
@@ -647,10 +744,9 @@
  		tools->item(i, &item);
  		have_scan |= strcmp(item.label, "Frequency Scan") == 0;
  		have_morse |= strcmp(item.label, "Morse") == 0;
--	}
--	CHECK(have_scan && have_morse);
 +		have_data |= strcmp(item.label, "Data RX") == 0;
-+	}
+ 	}
+-	CHECK(have_scan && have_morse);
 +	CHECK(have_scan && have_morse && have_data);
 +	ui_push(SCR_DATA_RX, 0);
 +	const ui_scr_def_t *d = ui_scr[SCR_DATA_RX];
@@ -669,69 +765,3 @@
  }
  
  #if CONFIG_DTMF_MEMORY
---- a/tests/host/hrc7000FmRxTest.c
-+++ b/tests/host/hrc7000FmRxTest.c
-@@ -58,7 +58,15 @@
- 
- static bool tx_route(bool on) { (void)on; tx_routes++; return false; }
- static void listen(bool on) { listen_on = on; listen_changes++; }
--static const hrc_afsk_board_t routing = { .tx_route = tx_route, .listen = listen };
-+static uint32_t data_profile_rate;
-+static bool profile(uint32_t rate, bool flat)
-+{
-+	if (rate && (!flat || !listen_on || !irq_enabled))
-+		return false;
-+	data_profile_rate = rate;
-+	return true;
-+}
-+static const hrc_afsk_board_t routing = { .tx_route = tx_route, .listen = listen, .data_profile = profile };
- 
- static void receive_half(int16_t value, unsigned which)
- {
-@@ -138,6 +146,13 @@
- 	unsigned stops = listen_changes;
- 	hrc_afsk.rx_stop();
- 	CHECK(listen_changes == stops);
-+	CHECK(!hrc_afsk.rx_data_start(32000, false));
-+	CHECK(!listen_on && !irq_enabled && data_profile_rate == 0);
-+	CHECK(hrc_afsk.rx_data_start(32000, true));
-+	CHECK(listen_on && irq_enabled && data_profile_rate == 32000);
-+	CHECK(!hrc_afsk.rx_data_start(8000, true) && data_profile_rate == 32000);
-+	hrc_afsk.rx_stop();
-+	CHECK(!listen_on && !irq_enabled && data_profile_rate == 0);
- 	CHECK(allocations == frees && tx_routes == 0 && listen_changes != 0 && locked == 0);
- 	printf("FM receive PCM: %u checks passed (APRS RX=%d, CW=%d)\n", checks, CONFIG_APRS_RX, CONFIG_CW);
- 	return 0;
---- a/core/ui/lang/es.po
-+++ b/core/ui/lang/es.po
-@@ -1692,6 +1692,30 @@
- msgid "Frequency Scan"
- msgstr "Escaneo cercano"
- 
-+msgctxt "DATA_RX_TITLE"
-+msgid "Data RX"
-+msgstr "RX de datos"
-+
-+msgctxt "DATA_RX_STOP"
-+msgid "Stop RX"
-+msgstr "Detener RX"
-+
-+msgctxt "DATA_RX_WAIT"
-+msgid "Listening..."
-+msgstr "Escuchando..."
-+
-+msgctxt "DATA_RX_MORE"
-+msgid "Next page"
-+msgstr "Sig. página"
-+
-+msgctxt "DATA_RX_HINT"
-+msgid "Select a decoder"
-+msgstr "Elige decodificador"
-+
-+msgctxt "DATA_RX_DENIED"
-+msgid "Check AM/FM or stop scan"
-+msgstr "Revisa AM/FM o el barrido"
-+
- #: core/ui/ui_find.c core/ui/ui_menus.c
- msgctxt "MORSE_TOOL_TITLE"
- msgid "Morse"
