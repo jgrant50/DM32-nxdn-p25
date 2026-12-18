@@ -63,13 +63,14 @@ def main():
         modes = variants[variant]
         config = ["# SPDX-License-Identifier: GPL-3.0-or-later", "# Copyright (c) 2026 lyra XE1POC"]
         config.extend(f"CONFIG_{name} ?= {'y' if mode in modes else 'n'}" for mode, name in SWITCHES.items())
-        # As the full image with the network-link series: no MMDVM hotspot (it goes first when flash is short), and every
-        # combination linked with LTO (modes-p25-nxdn-ysf-m17 was 12 KB over flash without it)
+        # As the full image with the network-link series: no MMDVM hotspot, which goes first when flash is short
+        # (modes-p25-nxdn-ysf-m17 was 12 KB over flash with it). LTO stays on the all-mode combinations only: with LTO
+        # the smaller ones run their start task over its stack (modes-p25 by 28 bytes)
         config.extend(("CONFIG_NET_HTTP ?= n", "CONFIG_SFR ?= n", "CONFIG_HOTSPOT ?= n", "CONFIG_MDC1200 ?= y"))
         (tree / "config" / "variants" / f"{variant}.mk").write_text("\n".join(config) + "\n", encoding="utf-8")
         subprocess.run([
             "make", f"-j{args.jobs}", "BOARD=dm32", f"VARIANT={variant}", f"CROSS={args.cross}",
-            "LTO=1",
+            *(["LTO=1"] if set(MODES).issubset(modes) else []),
             "RFOUNDRY_PRESET=custom", f"GITVERSION={args.git[:8]}", "GITDIRTY=",
             f"RFOUNDRY_GIT_TIME={commit_time}", "all", "stack-check",
         ], cwd=tree, check=True)
