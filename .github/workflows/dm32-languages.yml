@@ -35,8 +35,10 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          repository: donttellmeimcute/dm32-web-cps-flasher
-          ref: 246459bb6e63a2f0a791f6e5a3867ec8ee254936
+          # The language tools and translations (tools/languages/*.json). Every UI string of this firmware needs a
+          # translation there, or the build stops at the string table: move this pin when new strings are added.
+          repository: jgrant50/dm32-web-cps-flasher
+          ref: 06a0f8d9907ae25341d86874a1bd2ecc22b8fe41
           path: builder
           sparse-checkout: tools/languages
           persist-credentials: false
