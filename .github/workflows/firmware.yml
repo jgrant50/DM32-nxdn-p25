@@ -5,6 +5,15 @@
 # up the latest release and installs it from then on.
 # A manual run (Actions > Firmware > Run workflow) does the same, with an optional version name of your own.
 #
+# Jobs: build (firmware, host tests, packaging) > languages + localize (the five-language packs for every preset, from
+# the translations in dm32-web-cps-flasher) > release (one complete release with dm32-languages.zip attached, then a
+# request to the site's Sync firmware workflow). The language packs and the release run only for main, never for PRs.
+#
+# Secret RELEASE_TOKEN (optional, recommended): a fine-grained token for jgrant50 with Contents and Workflows read and
+# write on this repository and Actions read and write on dm32-web-cps-flasher. With it, a commit that also changes
+# workflow files can still be tagged (the built-in token gets HTTP 403 there) and the site syncs right away. Without
+# it, the built-in token is used and the site finds the release on its next scheduled check.
+#
 # Never fetches the stock firmware or any AMBE material: the toolchain bootstrap fetches only the compiler sources
 # (SOURCES_ONLY), the build (tools/build_current.py) uses no stock material, and tools/release.py refuses an image that
 # reaches the codec.
@@ -13,7 +22,8 @@ name: Firmware
 on:
   push:
     branches: [main]
-    paths-ignore: [".github/workflows/dm32-languages.yml"]
+    # A commit that changes only workflow files builds nothing new: use Run workflow to try a workflow change
+    paths-ignore: [".github/workflows/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -36,6 +46,9 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 240
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+      toolchain: ${{ steps.key.outputs.toolchain }}
     steps:
       - uses: actions/checkout@v4
 
@@ -45,13 +58,16 @@ jobs:
           sudo apt-get install -y --no-install-recommends build-essential bison flex texinfo zlib1g-dev \
             libgmp-dev libmpfr-dev libmpc-dev clang python3 nlohmann-json3-dev
 
-      # The C-SKY compiler and newlib are built once and kept between runs
+      # The C-SKY compiler and newlib are built once and kept between runs (the localize jobs reuse the same cache)
+      - id: key
+        run: echo "toolchain=csky-toolchain-${{ runner.os }}-${{ hashFiles('tools/bootstrap_toolchain.sh', 'tools/bootstrap_newlib.sh', 'sources.lock.json') }}" >> "$GITHUB_OUTPUT"
+
       - name: Restore C-SKY toolchain
         id: toolchain
         uses: actions/cache@v4
         with:
           path: toolchain
-          key: csky-toolchain-${{ runner.os }}-${{ hashFiles('tools/bootstrap_toolchain.sh', 'tools/bootstrap_newlib.sh', 'sources.lock.json') }}
+          key: ${{ steps.key.outputs.toolchain }}
 
       - name: Build C-SKY toolchain
         if: steps.toolchain.outputs.cache-hit != 'true'
@@ -273,21 +289,130 @@ jobs:
           name: rfoundry-dm32-${{ steps.package.outputs.version }}
           path: dist/*
 
-      - name: Publish the release
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+  # The language packs need the release's manifests, which the build job keeps as its artifact
+  languages:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      presets: ${{ steps.catalog.outputs.presets }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          # The language tools and translations (tools/languages/*.json). Every UI string of this firmware needs a
+          # translation there, or the build stops at the string table: move this pin when new strings are added.
+          repository: jgrant50/dm32-web-cps-flasher
+          ref: 06a0f8d9907ae25341d86874a1bd2ecc22b8fe41
+          path: builder
+          sparse-checkout: tools/languages
+          persist-credentials: false
+      - name: Add DM32 labels introduced after the pinned language builder
+        # The pinned builder may already carry these labels (jgrant50's pin does): apply the patch only when it is missing
+        run: |
+          patch="$GITHUB_WORKSPACE/integration/dm32-language-labels.patch"
+          if git -C builder apply --check -R "$patch" 2>/dev/null; then echo "labels already in the pinned builder"
+          else git -C builder apply "$patch"; fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: rfoundry-dm32-${{ needs.build.outputs.version }}
+          path: manifests
+      - name: Pin the release and all its variants
+        id: catalog
         env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.package.outputs.version }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          presets=$(python3 builder/tools/languages/prepare_release.py manifests builder "v$VERSION")
+          echo "presets=$presets" >> "$GITHUB_OUTPUT"
+      - name: Generate all language tables before starting the preset builds
+        run: python3 tools/check_language_packs.py builder
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dm32-language-sources
+          path: |
+            builder/tools/languages
+            builder/data/releases.json
+            builder/firmware/dm32
+          retention-days: 2
+
+  localize:
+    needs: [build, languages]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: ${{ fromJSON(needs.languages.outputs.presets) }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dm32-language-sources
+      - uses: actions/cache/restore@v4
+        with:
+          path: toolchain
+          key: ${{ needs.build.outputs.toolchain }}
+          fail-on-cache-miss: true
+      - name: Build all five languages with the original feature set
+        env:
+          PRESET: ${{ matrix.preset }}
+        run: |
+          export PATH="$GITHUB_WORKSPACE/toolchain/bin:$PATH"
+          python3 tools/languages/build.py --board dm32 --variant "$PRESET" --out output --jobs 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: localized-${{ matrix.preset }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 2
+
+  # One release with everything: the site's Sync firmware only installs a release that has dm32-languages.zip
+  release:
+    needs: [build, languages, localize]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: rfoundry-dm32-${{ needs.build.outputs.version }}
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: dm32-language-sources
+          path: lang
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: localized-*
+          merge-multiple: true
+          path: lang/firmware/languages
+      - name: Check all language binaries and manifests
+        working-directory: lang
+        run: |
+          python3 tools/languages/index.py
+          cd firmware/languages
+          zip -qr "$GITHUB_WORKSPACE/dm32-languages.zip" dm32
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
           TITLE: ${{ github.event.inputs.title }}
         run: |
           set -eu
+          (cd dist && sha256sum -c SHA256SUMS)
           TAG="v$VERSION"
           {
             git log -1 --format='%B' "$GITHUB_SHA"
             echo
             echo "---"
             echo "Imagen sin códec AMBE para el Baofeng DM-32UV, compilada desde ${GITHUB_SHA::8}. El web flasher la instala sola"
-            echo "en unos minutos: https://donttellmeimcute.github.io/dm32-web-cps-flasher/ (toma el códec de tu propia radio)."
+            echo "en unos minutos: https://${{ github.repository_owner }}.github.io/dm32-web-cps-flasher/ (toma el códec de tu propia radio)."
             echo
             echo "Incluye la imagen P25 Phase 2 experimental (-p25p2), disponible por defecto en el flasher, junto a los perfiles anteriores."
             if [[ -f targets/dm32-p25-phase2-tx.json ]]; then
@@ -305,21 +430,21 @@ jobs:
             echo '```'
           } > notes.md
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+            gh release upload "$TAG" dist/* dm32-languages.zip --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            gh release create "$TAG" dist/* dm32-languages.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
               --title "${TITLE:-NXDN-P25-DM32 $VERSION}" --notes-file notes.md
           fi
 
-      # Optional: with a token that may run workflows in dm32-web-cps-flasher (secret FLASHER_TOKEN), the flasher
-      # updates right away; without it, its Sync firmware workflow finds the release on its next scheduled check
+      # With RELEASE_TOKEN (or the older FLASHER_TOKEN), the site syncs right away; without it, its Sync firmware
+      # workflow finds the release on its next scheduled check
       - name: Tell the web flasher
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
-          GH_TOKEN: ${{ secrets.FLASHER_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.FLASHER_TOKEN }}
+          FLASHER_REPO: ${{ github.repository_owner }}/dm32-web-cps-flasher
         run: |
           if [ -n "$GH_TOKEN" ]; then
-            gh workflow run sync-firmware.yml --repo donttellmeimcute/dm32-web-cps-flasher
+            gh workflow run sync-firmware.yml --repo "$FLASHER_REPO"
           else
-            echo "No FLASHER_TOKEN: the flasher picks the release up on its next scheduled check"
+            echo "No RELEASE_TOKEN: the flasher picks the release up on its next scheduled check"
           fi
