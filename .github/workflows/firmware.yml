@@ -331,7 +331,7 @@ jobs:
           # The language tools and translations (tools/languages/*.json). Every UI string of this firmware needs a
           # translation there, or the build stops at the string table: move this pin when new strings are added.
           repository: jgrant50/dm32-web-cps-flasher
-          ref: cc8e4c1882f40eeead50c7e6b543fc562d677650
+          ref: 893a1dcaa17c1147c4010f4fed36ff7f560afd4a
           path: builder
           sparse-checkout: tools/languages
           persist-credentials: false
