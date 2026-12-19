@@ -455,8 +455,9 @@ Si usas `--tree`, elige un directorio dedicado y vacío la primera vez. Al volve
 la herramienta restablece el commit base y elimina los archivos sin seguimiento fuera de `build/`.
 
 **Compilación y release automáticas:** cada commit a `main` pasa las pruebas host y publica las variantes sin
-códec, sus manifiestos y `SHA256SUMS` en la misma release. Después solicita la sincronización del flasher si
-`FLASHER_TOKEN` está configurado. El workflow usa código fuente y la toolchain C-SKY.
+códec, sus manifiestos, `SHA256SUMS` y los paquetes de idiomas (`dm32-languages.zip`) en la misma release.
+Después solicita la sincronización del flasher si el secreto `RELEASE_TOKEN` está configurado (también permite
+publicar commits que cambian workflows). El workflow usa código fuente y la toolchain C-SKY.
 
 ## Apoya el proyecto
 
