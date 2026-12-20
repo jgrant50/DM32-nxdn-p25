@@ -12,7 +12,8 @@
 # Secret RELEASE_TOKEN (optional, recommended): a fine-grained token for jgrant50 with Contents and Workflows read and
 # write on this repository and Actions read and write on dm32-web-cps-flasher. With it, a commit that also changes
 # workflow files can still be tagged (the built-in token gets HTTP 403 there) and the site syncs right away. Without
-# it, the built-in token is used and the site finds the release on its next scheduled check.
+# it, the built-in token is used and the site finds the release on its next scheduled check. If GitHub refuses
+# RELEASE_TOKEN, the job warns which permissions to add and tries the built-in token before failing.
 #
 # Never fetches the stock firmware or any AMBE material: the toolchain bootstrap fetches only the compiler sources
 # (SOURCES_ONLY), the build (tools/build_current.py) uses no stock material, and tools/release.py refuses an image that
@@ -425,7 +426,8 @@ jobs:
           zip -qr "$GITHUB_WORKSPACE/dm32-languages.zip" dm32
       - name: Publish the release
         env:
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          BUILTIN_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
           TITLE: ${{ github.event.inputs.title }}
         run: |
@@ -454,11 +456,24 @@ jobs:
             cat dist/SHA256SUMS
             echo '```'
           } > notes.md
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/* dm32-languages.zip --clobber --repo "$GITHUB_REPOSITORY"
-          else
-            gh release create "$TAG" dist/* dm32-languages.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
-              --title "${TITLE:-NXDN-P25-DM32 $VERSION}" --notes-file notes.md
+          publish() {
+            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release upload "$TAG" dist/* dm32-languages.zip --clobber --repo "$GITHUB_REPOSITORY"
+            else
+              gh release create "$TAG" dist/* dm32-languages.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+                --title "${TITLE:-NXDN-P25-DM32 $VERSION}" --notes-file notes.md
+            fi
+          }
+          # RELEASE_TOKEN first: only a token with Workflows write can tag a commit that changes workflow files. If
+          # GitHub refuses it (HTTP 403 "not accessible by personal access token": the token lacks Contents or Workflows
+          # write on this repository, or does not include it), say what to fix and try the built-in token.
+          if [ -n "$RELEASE_TOKEN" ]; then
+            if GH_TOKEN="$RELEASE_TOKEN" publish; then exit 0; fi
+            echo "::warning title=RELEASE_TOKEN refused::RELEASE_TOKEN could not publish $TAG. Edit the token (GitHub > Settings > Developer settings > Fine-grained tokens): Repository access must include ${GITHUB_REPOSITORY#*/}, with Contents and Workflows set to Read and write. Retrying with the built-in token."
+          fi
+          if ! GH_TOKEN="$BUILTIN_TOKEN" publish; then
+            echo "::error title=Release not published::The built-in token was refused too. It cannot tag a commit that changes workflow files: set RELEASE_TOKEN with Contents and Workflows read and write on ${GITHUB_REPOSITORY#*/}, then re-run this job."
+            exit 1
           fi
 
       # With RELEASE_TOKEN (or the older FLASHER_TOKEN), the site syncs right away; without it, its Sync firmware
@@ -469,7 +484,7 @@ jobs:
           FLASHER_REPO: ${{ github.repository_owner }}/dm32-web-cps-flasher
         run: |
           if [ -n "$GH_TOKEN" ]; then
-            gh workflow run sync-firmware.yml --repo "$FLASHER_REPO"
+            gh workflow run sync-firmware.yml --repo "$FLASHER_REPO" || echo "::warning title=Site not notified::The token could not start Sync firmware in $FLASHER_REPO (it needs Actions read and write there). The release is out; the site finds it on its next scheduled check."
           else
             echo "No RELEASE_TOKEN: the flasher picks the release up on its next scheduled check"
           fi
